@@ -10,109 +10,119 @@
 - **可选前缀和后缀**：如 `[a, b, c]` 的格式
 - **链式调用**：`add()` 方法返回自身
 
-## 创建 StringJoiner
+## 构造器
+
+### 指定分隔符:`StringJoiner(CharSequence delimiter)`
 
 ```java
-// 只指定分隔符
+public StringJoiner(CharSequence delimiter)
+```
+
+```java
 StringJoiner sj1 = new StringJoiner(",");
+```
 
-// 指定分隔符、前缀和后缀
+### 指定分隔符和前后缀:`StringJoiner(CharSequence delimiter, CharSequence prefix, CharSequence suffix)`
+
+```java
+public StringJoiner(CharSequence delimiter, CharSequence prefix, CharSequence suffix)
+```
+
+```java
 StringJoiner sj2 = new StringJoiner(", ", "[", "]");
 ```
 
-## 常用操作
+## 实例方法
 
-### 添加元素
-
-```java
-// 只指定分隔符
-StringJoiner sj = new StringJoiner(", ");
-sj.add("Apple");
-sj.add("Banana");
-sj.add("Cherry");
-
-System.out.println(sj.toString());  // "Apple, Banana, Cherry"
-
-// 指定分隔符、前缀和后缀
-StringJoiner sj2 = new StringJoiner(", ", "[", "]");
-sj2.add("Apple");
-sj2.add("Banana");
-sj2.add("Cherry");
-
-System.out.println(sj2.toString());  // "[Apple, Banana, Cherry]"
-```
-
-### 链式调用
+### 添加元素:`add(CharSequence newElement)`
 
 ```java
-String result = new StringJoiner(", ")
-    .add("Apple")
-    .add("Banana")
-    .add("Cherry")
-    .toString();
-
-System.out.println(result);  // "Apple, Banana, Cherry"
+public StringJoiner add(CharSequence newElement)
 ```
 
-### 合并
-
-```java
-StringJoiner sj1 = new StringJoiner(", ");
-sj1.add("Apple");
-sj1.add("Banana");
-
-StringJoiner sj2 = new StringJoiner(", ");
-sj2.add("Cherry");
-sj2.add("Durian");
-
-// 将 sj2 合并到 sj1
-sj1.merge(sj2);
-
-System.out.println(sj1.toString());  // "Apple, Banana, Cherry, Durian"
-```
-
-### 设置空值
-
-```java
-// 当 StringJoiner 为空时，toString() 返回设置的空值
-StringJoiner sj = new StringJoiner(", ");
-sj.setEmptyValue("无数据");
-
-System.out.println(sj.toString());  // "无数据"
-
-sj.add("Apple");
-System.out.println(sj.toString());  // "Apple"
-```
-
-### 获取信息
+返回自身，支持链式调用。
 
 ```java
 StringJoiner sj = new StringJoiner(", ", "[", "]");
-sj.add("Apple");
-sj.add("Banana");
-
-sj.length();    // 20（"[Apple, Banana]" 的长度）
-sj.toString();  // "[Apple, Banana]"
+sj.add("Apple").add("Banana").add("Cherry");
+System.out.println(sj); // "[Apple, Banana, Cherry]"
 ```
+
+### 合并另一个:`StringJoiner merge(StringJoiner other)`
+
+```java
+public StringJoiner merge(StringJoiner other)
+```
+
+将另一个 StringJoiner 的内容合并进来。
+
+```java
+StringJoiner sj1 = new StringJoiner(", ");
+sj1.add("Apple").add("Banana");
+
+StringJoiner sj2 = new StringJoiner(", ");
+sj2.add("Cherry").add("Durian");
+
+sj1.merge(sj2);
+System.out.println(sj1); // "Apple, Banana, Cherry, Durian"
+```
+
+### 设置空值:`setEmptyValue(CharSequence emptyValue)`
+
+```java
+public StringJoiner setEmptyValue(CharSequence emptyValue)
+```
+
+未添加任何元素时，`toString()` 返回该空值。
+
+```java
+StringJoiner sj = new StringJoiner(", ");
+sj.setEmptyValue("无数据");
+System.out.println(sj); // "无数据"
+sj.add("Apple");
+System.out.println(sj); // "Apple"
+```
+
+### 获取长度:`length()`
+
+```java
+public int length()
+```
+
+返回当前字符串表示的长度（含前后缀）。
+
+```java
+StringJoiner sj = new StringJoiner(", ", "[", "]");
+sj.add("Apple").add("Banana");
+sj.length(); // 15
+```
+
+### 转为字符串:`toString()`
+
+```java
+public String toString()
+```
+
+```java
+sj.toString(); // "[Apple, Banana]"
+```
+
+## 静态方法
+
+`StringJoiner` **没有静态方法**，所有操作都通过实例方法完成。
 
 ## 与 Stream 配合使用
 
-`StringJoiner` 常与 Stream API 配合使用：
+`Collectors.joining` 内部使用 `StringJoiner`：
 
 ```java
 List<String> names = List.of("Alice", "Bob", "Charlie");
 
-// 使用 Collectors.joining（内部使用 StringJoiner）
 String result = names.stream()
-    .collect(Collectors.joining(", "));
+    .collect(Collectors.joining(", ")); // "Alice, Bob, Charlie"
 
-System.out.println(result);  // "Alice, Bob, Charlie"
-
-// 带前缀和后缀
 String result2 = names.stream()
-    .collect(Collectors.joining(", ", "[", "]"));
-
-System.out.println(result2);  // "[Alice, Bob, Charlie]"
+    .collect(Collectors.joining(", ", "[", "]")); // "[Alice, Bob, Charlie]"
 ```
 
 ## 与 String.join 对比
@@ -126,12 +136,12 @@ System.out.println(result2);  // "[Alice, Bob, Charlie]"
 
 ```java
 // String.join 简单场景
-String result1 = String.join(", ", "A", "B", "C");  // "A, B, C"
+String.join(", ", "A", "B", "C"); // "A, B, C"
 
 // StringJoiner 需要前缀/后缀场景
 StringJoiner sj = new StringJoiner(", ", "[", "]");
 sj.add("A").add("B").add("C");
-String result2 = sj.toString();  // "[A, B, C]"
+sj.toString(); // "[A, B, C]"
 ```
 
 ## 实际应用示例
@@ -141,17 +151,9 @@ String result2 = sj.toString();  // "[A, B, C]"
 List<String> ids = List.of("1", "2", "3", "4");
 StringJoiner sj = new StringJoiner(", ", "(", ")");
 ids.forEach(sj::add);
-String sql = "SELECT * FROM users WHERE id IN " + sj.toString();
+String sql = "SELECT * FROM users WHERE id IN " + sj;
 // "SELECT * FROM users WHERE id IN (1, 2, 3, 4)"
-
-// 构建 JSON 数组格式
-List<String> items = List.of("apple", "banana", "cherry");
-StringJoiner jsonSj = new StringJoiner(", ", "[", "]");
-items.forEach(item -> jsonSj.add("\"" + item + "\""));
-String json = jsonSj.toString();  // "["apple", "banana", "cherry"]"
 ```
-
----
 
 ## 参考
 

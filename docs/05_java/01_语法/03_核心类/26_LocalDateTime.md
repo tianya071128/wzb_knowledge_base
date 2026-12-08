@@ -8,145 +8,150 @@
 - **不包含时区**：只表示日期和时间
 - **精度**：纳秒级
 
-## 创建 LocalDateTime
+## 构造器说明
+
+`LocalDateTime` 构造器私有，**不能 `new`**，通过静态工厂方法创建：
 
 ```java
-// 当前日期时间
 LocalDateTime now = LocalDateTime.now();
-
-// 指定日期时间
-LocalDateTime dt1 = LocalDateTime.of(2024, 1, 15, 14, 30);           // 2024-01-15T14:30
-LocalDateTime dt2 = LocalDateTime.of(2024, 1, 15, 14, 30, 45);       // 2024-01-15T14:30:45
-LocalDateTime dt3 = LocalDateTime.of(2024, 1, 15, 14, 30, 45, 123);  // 2024-01-15T14:30:45.000000123
-
-// 从日期和时间组合
-LocalDate date = LocalDate.of(2024, 1, 15);
-LocalTime time = LocalTime.of(14, 30);
-LocalDateTime dt4 = LocalDateTime.of(date, time);  // 2024-01-15T14:30
-
-// 从字符串解析
-LocalDateTime dt5 = LocalDateTime.parse("2024-01-15T14:30:45");
-LocalDateTime dt6 = LocalDateTime.parse("2024-01-15 14:30:45",
-    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-
-// 从时间戳创建（需要时区）
-LocalDateTime dt7 = LocalDateTime.ofInstant(Instant.now(), ZoneId.of("Asia/Shanghai"));
-```
-
-## 常用操作
-
-### 获取
-
-```java
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30, 45);
-
-// 日期部分
-dt.getYear();         // 2024
-dt.getMonth();        // JANUARY
-dt.getMonthValue();   // 1
-dt.getDayOfMonth();   // 15
-dt.getDayOfWeek();    // MONDAY
-
-// 时间部分
-dt.getHour();         // 14
-dt.getMinute();       // 30
-dt.getSecond();       // 45
-dt.getNano();         // 0
-
-// 转为 LocalDate 和 LocalTime
-dt.toLocalDate();     // 2024-01-15
-dt.toLocalTime();     // 14:30:45
-```
-
-### 修改
-
-```java
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30);
-
-// 设置日期
-dt.withYear(2025);           // 2025-01-15T14:30
-dt.withMonth(6);             // 2024-06-15T14:30
-dt.withDayOfMonth(20);       // 2024-01-20T14:30
-
-// 设置时间
-dt.withHour(10);             // 2024-01-15T10:30
-dt.withMinute(0);            // 2024-01-15T14:00
-dt.withSecond(30);           // 2024-01-15T14:30:30
-
-// 加减
-dt.plusYears(1);             // 2025-01-15T14:30
-dt.plusMonths(2);            // 2024-03-15T14:30
-dt.plusDays(10);             // 2024-01-25T14:30
-dt.plusHours(2);             // 2024-01-15T16:30
-dt.plusMinutes(30);          // 2024-01-15T15:00
-```
-
-### 比较
-
-```java
 LocalDateTime dt1 = LocalDateTime.of(2024, 1, 15, 14, 30);
-LocalDateTime dt2 = LocalDateTime.of(2024, 6, 20, 10, 0);
-
-dt1.isBefore(dt2);   // true
-dt1.isAfter(dt2);    // false
-dt1.equals(dt2);     // false
+LocalDateTime dt2 = LocalDateTime.of(date, time); // 组合 LocalDate + LocalTime
+LocalDateTime dt3 = LocalDateTime.parse("2024-01-15T14:30:45");
 ```
 
-### 格式化
+## 实例方法
+
+### 获取日期字段:`getYear()` / `getMonthValue()` / `getDayOfMonth()`
 
 ```java
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30, 45);
-
-dt.toString();                    // "2024-01-15T14:30:45"
-dt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));  // "2024-01-15 14:30:45"
-dt.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日 HH时mm分"));  // "2024年01月15日 14时30分"
+public int getYear()
+public int getMonthValue()
+public int getDayOfMonth()
+public DayOfWeek getDayOfWeek()
 ```
-
-### 转换成其他类型
 
 ```java
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30, 45);
-
-// 转为 LocalDate（只保留日期）
-LocalDate date = dt.toLocalDate();           // 2024-01-15
-
-// 转为 LocalTime（只保留时间）
-LocalTime time = dt.toLocalTime();           // 14:30:45
-
-// 转为 ZonedDateTime（指定时区）
-ZonedDateTime zdt = dt.atZone(ZoneId.of("Asia/Shanghai"));
-// 2024-01-15T14:30:45+08:00[Asia/Shanghai]
-
-// 转为 Instant（指定时区偏移）
-Instant instant = dt.toInstant(ZoneOffset.ofHours(8));
-// 2024-01-15T06:30:45Z
-
-// 转为 OffsetDateTime（指定时区偏移）
-OffsetDateTime odt = dt.atOffset(ZoneOffset.ofHours(8));
-// 2024-01-15T14:30:45+08:00
-
-// 转为时间戳（毫秒，需要时区偏移）
-long timestamp = dt.toInstant(ZoneOffset.ofHours(8)).toEpochMilli();
-// 1705305045000
-
-// 转为 Date（Java 8 之前的旧 API，需要时区）
-Date legacyDate = Date.from(dt.toInstant(ZoneOffset.ofHours(8)));
+dt.getYear();       // 2024
+dt.getDayOfMonth(); // 15
 ```
 
-### 与时区结合
+### 获取时间字段:`getHour()` / `getMinute()` / `getSecond()` / `getNano()`
 
 ```java
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30);
-
-// 转为带时区的日期时间
-ZonedDateTime zdt = dt.atZone(ZoneId.of("Asia/Shanghai"));
-// 2024-01-15T14:30+08:00[Asia/Shanghai]
-
-// 转为 Instant（需要时区）
-Instant instant = dt.toInstant(ZoneOffset.ofHours(8));
+public int getHour()
+public int getMinute()
+public int getSecond()
+public int getNano()
 ```
 
----
+```java
+dt.getHour();   // 14
+dt.getMinute(); // 30
+```
+
+### 拆分日期时间:`toLocalDate()` / `toLocalTime()`
+
+```java
+public LocalDate toLocalDate()
+public LocalTime toLocalTime()
+```
+
+```java
+dt.toLocalDate(); // 2024-01-15
+dt.toLocalTime(); // 14:30:45
+```
+
+### 修改字段:`withYear(int)` / `withHour(int)`
+
+```java
+public LocalDateTime withYear(int year)
+public LocalDateTime withHour(int hour)
+// withMonth/withDayOfMonth/withMinute/withSecond 等
+```
+
+```java
+dt.withYear(2025); // 2025-01-15T14:30
+dt.withHour(10);   // 2024-01-15T10:30
+```
+
+### 加减:`plusDays(long)` / `plusHours(long)` / `minusXxx(...)`
+
+```java
+public LocalDateTime plusDays(long days)
+public LocalDateTime plusHours(long hours)
+// plusYears/plusMonths/plusMinutes 及对应 minus
+```
+
+```java
+dt.plusDays(10);  // 2024-01-25T14:30
+dt.plusHours(2);  // 2024-01-15T16:30
+```
+
+### 比较:`isBefore(LocalDateTime)` / `isAfter(LocalDateTime)`
+
+```java
+public boolean isBefore(LocalDateTime other)
+public boolean isAfter(LocalDateTime other)
+```
+
+### 附加时区:`atZone(ZoneId zone)`
+
+```java
+public ZonedDateTime atZone(ZoneId zone)
+```
+
+```java
+dt.atZone(ZoneId.of("Asia/Shanghai")); // 带时区
+```
+
+### 转为时间戳:`toInstant(ZoneOffset offset)`
+
+```java
+public Instant toInstant(ZoneOffset offset)
+```
+
+```java
+long ts = dt.toInstant(ZoneOffset.ofHours(8)).toEpochMilli();
+```
+
+### 格式化:`format(DateTimeFormatter formatter)` / `toString()`
+
+```java
+public String format(DateTimeFormatter formatter)
+public String toString()
+```
+
+```java
+dt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); // "2024-01-15 14:30:45"
+```
+
+## 静态方法
+
+### 获取当前日期时间:`now()`
+
+```java
+public static LocalDateTime now()
+```
+
+### 指定日期时间:`of(...)`
+
+```java
+public static LocalDateTime of(int year, int month, int day, int hour, int minute)
+public static LocalDateTime of(LocalDate date, LocalTime time)
+```
+
+### 解析字符串:`parse(CharSequence text)`
+
+```java
+public static LocalDateTime parse(CharSequence text)
+public static LocalDateTime parse(CharSequence text, DateTimeFormatter formatter)
+```
+
+### 从时间戳创建:`ofInstant(Instant instant, ZoneId zone)`
+
+```java
+public static LocalDateTime ofInstant(Instant instant, ZoneId zone)
+```
 
 ## 参考
 

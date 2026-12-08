@@ -11,84 +11,168 @@
 ## 常用字段
 
 ```java
-// 最大值
-Byte.MAX_VALUE;    // 127
-
-// 最小值
-Byte.MIN_VALUE;    // -128
-
-// 占用的位数
-Byte.SIZE;         // 8
-
-// 占用的字节数
-Byte.BYTES;        // 1
-
-// 对应的 Class 对象
-Byte.TYPE;         // byte.class
+Byte.MAX_VALUE; // 127
+Byte.MIN_VALUE; // -128
+Byte.SIZE;      // 8（位数）
+Byte.BYTES;     // 1（字节数）
+Byte.TYPE;      // byte.class
 ```
 
-## 创建 Byte
+## 构造器
+
+### 包装基本值:`Byte(byte value)`
 
 ```java
-// 使用构造器（已废弃，推荐使用 valueOf）
-Byte b1 = new Byte((byte) 100);  // @Deprecated
-
-// 使用 valueOf（推荐）
-Byte b2 = Byte.valueOf((byte) 100);
-
-// 使用 parseByte 解析字符串
-Byte b3 = Byte.parseByte("100");  // 返回 byte
-Byte b4 = Byte.valueOf("100");    // 返回 Byte
+public Byte(byte value) // @Deprecated（Java 9+）
 ```
 
-## 常用方法
+构造器已废弃，**推荐使用 `valueOf()`**（可利用缓存）。
+
+```java
+Byte b1 = new Byte((byte) 100); // 不推荐
+Byte b2 = Byte.valueOf((byte) 100); // 推荐
+```
+
+### 包装字符串:`Byte(String s)`
+
+```java
+public Byte(String s) throws NumberFormatException // @Deprecated
+```
+
+```java
+Byte b = Byte.valueOf("100"); // 推荐替代
+```
+
+## 实例方法
+
+### 转为 byte:`byteValue()`
+
+```java
+public byte byteValue()
+```
+
+```java
+byte val = Byte.valueOf((byte) 100).byteValue(); // 100
+```
+
+### 转为其他数值类型:`intValue()` / `longValue()` / `floatValue()` / `doubleValue()`
+
+```java
+public int intValue()
+public long longValue()
+public float floatValue()
+public double doubleValue()
+```
 
 ```java
 Byte b = Byte.valueOf((byte) 100);
-
-// 转为基本类型
-byte val = b.byteValue();
-
-// 转为其他类型
 int i = b.intValue();
-long l = b.longValue();
-float f = b.floatValue();
 double d = b.doubleValue();
-String s = b.toString();  // "100"
+```
 
-// 解析字符串
-Byte.parseByte("100");           // 100（十进制）
-Byte.parseByte("1010", 2);       // 10（二进制）
-Byte.parseByte("FF", 16);        // -1（十六进制，超出范围会异常）
+### 转为字符串:`toString()`
 
-// 转为字符串
-Byte.toString((byte) 100);       // "100"
-Byte.toString((byte) 10, 2);     // "1010"（二进制表示）
-Byte.toString((byte) 255, 16);   // "ff"（十六进制表示）
+```java
+public String toString()
+```
 
-// 比较
-Byte b1 = Byte.valueOf((byte) 10);
-Byte b2 = Byte.valueOf((byte) 20);
-b1.compareTo(b2);  // -10（负数表示 b1 < b2）
-b1.equals(b2);     // false
+```java
+Byte.valueOf((byte) 100).toString(); // "100"
+```
 
-// hashCode
-b.hashCode();      // 100（Byte 的 hashCode 就是其值本身）
+### 比较大小:`compareTo(Byte anotherByte)`
+
+```java
+public int compareTo(Byte anotherByte)
+```
+
+返回负数、0、正数分别表示小于、等于、大于。
+
+```java
+Byte.valueOf((byte) 10).compareTo(Byte.valueOf((byte) 20)); // -10
+```
+
+### 判断相等:`equals(Object obj)`
+
+```java
+public boolean equals(Object obj)
+```
+
+```java
+Byte.valueOf((byte) 10).equals(Byte.valueOf((byte) 20)); // false
+```
+
+### 返回哈希码:`hashCode()`
+
+```java
+public int hashCode()
+```
+
+Byte 的哈希码就是其值本身。
+
+```java
+Byte.valueOf((byte) 100).hashCode(); // 100
+```
+
+## 静态方法
+
+### 获取包装对象:`valueOf(byte b)`
+
+```java
+public static Byte valueOf(byte b)
+public static Byte valueOf(String s) throws NumberFormatException
+```
+
+推荐使用，利用缓存。
+
+```java
+Byte b = Byte.valueOf((byte) 100);
+Byte b2 = Byte.valueOf("100");
+```
+
+### 解析字符串:`parseByte(String s)`
+
+```java
+public static byte parseByte(String s) throws NumberFormatException
+public static byte parseByte(String s, int radix)
+```
+
+返回基本类型 `byte`，可指定进制。
+
+```java
+Byte.parseByte("100");     // 100
+Byte.parseByte("1010", 2); // 10
+```
+
+### 转为字符串:`toString(byte b)`
+
+```java
+public static String toString(byte b)
+```
+
+```java
+Byte.toString((byte) 100); // "100"
+```
+
+### 比较两个值:`compare(byte x, byte y)`
+
+```java
+public static int compare(byte x, byte y)
+```
+
+```java
+Byte.compare((byte) 10, (byte) 20); // -10
 ```
 
 ## 缓存机制
 
-Byte 内部维护了一个缓存，缓存了所有可能的 Byte 实例（-128 ~ 127）：
+Byte 缓存了所有可能的值（-128 ~ 127），`valueOf()` 总是返回相同对象：
 
 ```java
 Byte b1 = Byte.valueOf((byte) 100);
 Byte b2 = Byte.valueOf((byte) 100);
-System.out.println(b1 == b2);  // true（使用缓存）
+System.out.println(b1 == b2); // true
 ```
-
-> **注意**：Byte 的缓存范围覆盖了所有可能的值（-128 ~ 127），因此 `valueOf()` 总是返回相同的对象。
-
----
 
 ## 参考
 

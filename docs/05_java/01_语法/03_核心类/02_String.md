@@ -9,23 +9,50 @@
 - **final 类**：`String` 类被 `final` 修饰，不能被继承
 - **字符编码**：内部使用 `byte[]` 存储，Java 9+ 支持 Latin-1 和 UTF-16 两种编码
 
-## 创建字符串
+## 构造器
+
+### 字面量创建:`String(String literal)`
 
 ```java
-// 1. 字面量（字符串常量池）
-String s1 = "hello";
+String s1 = "hello"; // 字面量，放入字符串常量池
+```
 
-// 2. new 关键字（堆中新对象）
+### 构造新对象:`String(String original)`
+
+```java
+public String(String original)
+```
+
+在堆中创建新对象，即使内容相同也不复用常量池。
+
+```java
 String s2 = new String("hello");
+```
 
-// 3. 字符数组
+### 字符数组创建:`String(char[] value)`
+
+```java
+public String(char[] value)
+```
+
+```java
 char[] chars = {'h', 'e', 'l', 'l', 'o'};
-String s3 = new String(chars);
+String s3 = new String(chars); // "hello"
+```
 
-// 4. 字节数组
+### 字节数组创建:`String(byte[] bytes)`
+
+```java
+public String(byte[] bytes)
+public String(byte[] bytes, Charset charset)
+```
+
+按编码将字节解码为字符串，推荐显式指定编码。
+
+```java
 byte[] bytes = {104, 101, 108, 108, 111};
-String s4 = new String(bytes);  // 使用平台默认编码
-String s5 = new String(bytes, StandardCharsets.UTF_8);  // 指定编码
+String s4 = new String(bytes);                          // 平台默认编码
+String s5 = new String(bytes, StandardCharsets.UTF_8);  // 指定 UTF-8
 ```
 
 ## 字符串常量池
@@ -46,146 +73,302 @@ String s4 = s3.intern();
 System.out.println(s1 == s4);  // true
 ```
 
-## 常用操作
+## 实例方法
 
-### 获取
+### 获取长度:`length()`
+
+```java
+public int length()
+```
+
+```java
+"Hello World".length(); // 11
+```
+
+### 获取指定位置字符:`charAt(int index)`
+
+```java
+public char charAt(int index)
+```
+
+下标从 0 开始，越界抛出 `StringIndexOutOfBoundsException`。
 
 ```java
 String str = "Hello World";
-
-// 获取字符串长度
-str.length();              // 11
-
-// 根据下标获取字符，下标从 0 开始
-str.charAt(0);             // 'H'
-str.charAt(6);             // 'W'
-
-// 获取子串第一次出现的下标，找不到返回 -1
-str.indexOf("World");      // 6
-str.indexOf("xyz");        // -1（不存在）
-
-// 获取子串最后一次出现的下标
-str.lastIndexOf("l");      // 9
-
-// 截取子串
-str.substring(6);          // "World"（从下标 6 到末尾）
-str.substring(0, 5);       // "Hello"（左闭右开，[0, 5)）
+str.charAt(0); // 'H'
+str.charAt(6); // 'W'
 ```
 
-### 判断
+### 查找子串首次位置:`indexOf(String str)`
 
 ```java
-String str = "Hello";
-
-// 判断是否为空字符串（长度为 0）
-str.isEmpty();             // false
-
-// 判断是否为空白（Java 11+，空白字符也返回 true）
-str.isBlank();             // false
-
-// 判断内容是否相等（必须用 equals，不能用 ==）
-str.equals("Hello");       // true
-
-// 判断内容是否相等（忽略大小写）
-str.equalsIgnoreCase("hello");  // true
-
-// 判断是否以指定前缀开头
-str.startsWith("He");      // true
-
-// 判断是否以指定后缀结尾
-str.endsWith("lo");        // true
-
-// 判断是否包含指定子串
-str.contains("ell");       // true
+public int indexOf(String str)
 ```
 
-### 转换
+返回子串第一次出现的下标，找不到返回 `-1`。
 
 ```java
-String str = "Hello";
-
-// 转为大写
-str.toUpperCase();         // "HELLO"
-
-// 转为小写
-str.toLowerCase();         // "hello"
-
-// 去除首尾空白（只支持 ASCII 空白）
-str.trim();                // "Hello"
-
-// 去除首尾空白（Java 11+，支持 Unicode 空白）
-str.strip();               // "Hello"
-
-// 替换字符
-str.replace("l", "x");     // "Hexxo"
-
-// 替换字符串
-str.replace("ll", "xx");   // "Hexxo"
-
-// 正则替换（替换所有匹配项）
-str.replaceAll("[aeiou]", "*");  // "H*ll*"
-
-// 正则替换（只替换第一个匹配项）
-str.replaceFirst("[aeiou]", "*");  // "H*llo"
-
-// 分割字符串，返回数组
-"a,b,c,d".split(",");      // ["a", "b", "c", "d"]
-
-// 限制分割次数
-"a,b,c,d".split(",", 2);   // ["a", "b,c,d"]
-
-// 连接字符串
-String.join("-", "a", "b", "c");  // "a-b-c"
-String.join(",", List.of("a", "b", "c"));  // "a,b,c"
+String str = "Hello World";
+str.indexOf("World"); // 6
+str.indexOf("xyz");   // -1
 ```
 
-### 格式化
+### 查找子串末次位置:`lastIndexOf(String str)`
 
 ```java
-// String.format（Java 5+）
-String s1 = String.format("Name: %s, Age: %d", "Tom", 20);
-String s2 = String.format("Price: %.2f", 3.14159);  // "Price: 3.14"
-
-// 常用格式化符号
-// %s - 字符串
-// %d - 整数
-// %f - 浮点数
-// %.2f - 保留两位小数
-// %n - 换行符
-
-// printf（直接输出）
-System.out.printf("Name: %s, Age: %d%n", "Tom", 20);
+public int lastIndexOf(String str)
 ```
 
-### 其他
+```java
+"Hello World".lastIndexOf("l"); // 9
+```
+
+### 截取子串:`substring(int beginIndex)`
 
 ```java
-String str = "Hello";
+public String substring(int beginIndex)
+public String substring(int beginIndex, int endIndex)
+```
 
-// 转为字符数组
-char[] chars = str.toCharArray();  // ['H', 'e', 'l', 'l', 'o']
+区间为左闭右开 `[beginIndex, endIndex)`，返回新字符串。
 
-// 转为字节数组（使用平台默认编码）
-byte[] bytes = str.getBytes();
+```java
+String str = "Hello World";
+str.substring(6);     // "World"
+str.substring(0, 5);  // "Hello"
+```
 
-// 转为字节数组（指定编码）
-byte[] utf8Bytes = str.getBytes(StandardCharsets.UTF_8);
+### 判断是否为空:`isEmpty()`
 
-// 其他类型转为 String
-String.valueOf(123);       // "123"
-String.valueOf(true);      // "true"
-String.valueOf(null);      // "null"
+```java
+public boolean isEmpty()
+```
 
-// 重复字符串（Java 11+）
-"abc".repeat(3);           // "abcabcabc"
+长度为 0 时返回 `true`。
 
-// 文本块（Java 15+，支持多行字符串）
-String json = """
-        {
-            "name": "Tom",
-            "age": 20
-        }
-        """;
+```java
+"Hello".isEmpty(); // false
+"".isEmpty();      // true
+```
+
+### 判断是否为空白:`isBlank()`
+
+```java
+public boolean isBlank() // Java 11+
+```
+
+空白字符（空格、制表符等）也返回 `true`。
+
+```java
+"   ".isBlank(); // true
+```
+
+### 判断内容相等:`equals(Object anObject)`
+
+```java
+public boolean equals(Object anObject)
+```
+
+比较内容必须用 `equals`，不能用 `==`。
+
+```java
+"Hello".equals("Hello"); // true
+```
+
+### 忽略大小写比较:`equalsIgnoreCase(String anotherString)`
+
+```java
+public boolean equalsIgnoreCase(String anotherString)
+```
+
+```java
+"Hello".equalsIgnoreCase("hello"); // true
+```
+
+### 判断前缀:`startsWith(String prefix)`
+
+```java
+public boolean startsWith(String prefix)
+```
+
+```java
+"Hello".startsWith("He"); // true
+```
+
+### 判断后缀:`endsWith(String suffix)`
+
+```java
+public boolean endsWith(String suffix)
+```
+
+```java
+"Hello".endsWith("lo"); // true
+```
+
+### 判断包含子串:`contains(CharSequence s)`
+
+```java
+public boolean contains(CharSequence s)
+```
+
+```java
+"Hello".contains("ell"); // true
+```
+
+### 转大写:`toUpperCase()`
+
+```java
+public String toUpperCase()
+```
+
+```java
+"Hello".toUpperCase(); // "HELLO"
+```
+
+### 转小写:`toLowerCase()`
+
+```java
+public String toLowerCase()
+```
+
+```java
+"Hello".toLowerCase(); // "hello"
+```
+
+### 去除首尾空白:`trim()` / `strip()`
+
+```java
+public String trim()   // 只支持 ASCII 空白
+public String strip()  // Java 11+，支持 Unicode 空白
+```
+
+```java
+"  Hello  ".trim();  // "Hello"
+"  Hello  ".strip(); // "Hello"
+```
+
+### 替换内容:`replace(CharSequence target, CharSequence replacement)`
+
+```java
+public String replace(CharSequence target, CharSequence replacement)
+```
+
+替换所有匹配的字面量内容（非正则）。
+
+```java
+"Hello".replace("l", "x");   // "Hexxo"
+"Hello".replace("ll", "xx"); // "Hexxo"
+```
+
+### 正则替换:`replaceAll(String regex, String replacement)` / `replaceFirst(...)`
+
+```java
+public String replaceAll(String regex, String replacement)   // 替换所有匹配
+public String replaceFirst(String regex, String replacement) // 只替换第一个
+```
+
+```java
+"Hello".replaceAll("[aeiou]", "*");  // "H*ll*"
+"Hello".replaceFirst("[aeiou]", "*"); // "H*llo"
+```
+
+### 分割字符串:`split(String regex)`
+
+```java
+public String[] split(String regex)
+public String[] split(String regex, int limit)
+```
+
+```java
+"a,b,c,d".split(",");    // ["a", "b", "c", "d"]
+"a,b,c,d".split(",", 2); // ["a", "b,c,d"]
+```
+
+### 转字符数组:`toCharArray()`
+
+```java
+public char[] toCharArray()
+```
+
+```java
+char[] chars = "Hello".toCharArray(); // ['H','e','l','l','o']
+```
+
+### 转字节数组:`getBytes()`
+
+```java
+public byte[] getBytes()
+public byte[] getBytes(Charset charset)
+```
+
+推荐显式指定编码。
+
+```java
+byte[] bytes = "Hello".getBytes(StandardCharsets.UTF_8);
+```
+
+### 重复字符串:`repeat(int count)`
+
+```java
+public String repeat(int count) // Java 11+
+```
+
+```java
+"abc".repeat(3); // "abcabcabc"
+```
+
+### 放入常量池:`intern()`
+
+```java
+public String intern()
+```
+
+返回常量池中的引用，若不存在则放入。
+
+```java
+String s = new String("hello").intern();
+```
+
+## 静态方法
+
+### 连接字符串:`join(CharSequence delimiter, CharSequence... elements)`
+
+```java
+public static String join(CharSequence delimiter, CharSequence... elements)
+public static String join(CharSequence delimiter, Iterable<? extends CharSequence> elements)
+```
+
+```java
+String.join("-", "a", "b", "c");          // "a-b-c"
+String.join(",", List.of("a", "b", "c")); // "a,b,c"
+```
+
+### 格式化字符串:`format(String format, Object... args)`
+
+```java
+public static String format(String format, Object... args)
+```
+
+常用占位符：`%s` 字符串、`%d` 整数、`%f` 浮点数、`%.2f` 保留两位小数、`%n` 换行。
+
+```java
+String.format("Name: %s, Age: %d", "Tom", 20);
+String.format("Price: %.2f", 3.14159); // "Price: 3.14"
+```
+
+### 任意类型转字符串:`valueOf(Object obj)`
+
+```java
+public static String valueOf(Object obj)
+public static String valueOf(int i)
+public static String valueOf(boolean b)
+// ... 多种基本类型重载
+```
+
+```java
+String.valueOf(123);  // "123"
+String.valueOf(true); // "true"
+String.valueOf(null); // "null"
 ```
 
 ## 不可变性原理
@@ -208,8 +391,6 @@ public final class String {
 2. **缓存哈希码**：适合作为 HashMap 的键
 3. **字符串常量池**：节省内存
 4. **安全性**：作为参数传递时不会被修改
-
----
 
 ## 参考
 

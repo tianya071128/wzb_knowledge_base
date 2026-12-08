@@ -11,101 +11,201 @@
 ## 常用字段
 
 ```java
-// 最大值
-Double.MAX_VALUE;     // 1.7976931348623157E308
-
-// 最小值（最小正数）
-Double.MIN_VALUE;     // 4.9E-324
-
-// 正无穷大
-Double.POSITIVE_INFINITY;  // Infinity
-
-// 负无穷大
-Double.NEGATIVE_INFINITY;  // -Infinity
-
-// 非数字（Not a Number）
-Double.NaN;           // NaN
-
-// 占用的位数
-Double.SIZE;          // 64
-
-// 占用的字节数
-Double.BYTES;         // 8
+Double.MAX_VALUE;          // 1.7976931348623157E308
+Double.MIN_VALUE;          // 4.9E-324（最小正数）
+Double.POSITIVE_INFINITY;  // 正无穷大
+Double.NEGATIVE_INFINITY;  // 负无穷大
+Double.NaN;                // 非数字
+Double.SIZE;               // 64（位数）
+Double.BYTES;              // 8（字节数）
 ```
 
-## 创建 Double
+## 构造器
+
+### 包装基本值:`Double(double value)`
 
 ```java
-// 使用 valueOf（推荐）
-Double d1 = Double.valueOf(3.14);
-
-// 使用 parseDouble 解析字符串
-double d2 = Double.parseDouble("3.14");    // 返回 double
-Double d3 = Double.valueOf("3.14");        // 返回 Double
-
-// 科学计数法
-Double d4 = Double.valueOf("1.5e10");      // 15000000000.0
+public Double(double value) // @Deprecated（Java 9+）
 ```
 
-## 常用方法
+构造器已废弃，**推荐使用 `valueOf()`**。
+
+```java
+Double d = Double.valueOf(3.14); // 推荐
+```
+
+### 包装字符串:`Double(String s)`
+
+```java
+public Double(String s) throws NumberFormatException // @Deprecated
+```
+
+```java
+Double d = Double.valueOf("3.14"); // 推荐替代
+```
+
+## 实例方法
+
+### 转为 double:`doubleValue()`
+
+```java
+public double doubleValue()
+```
+
+```java
+double val = Double.valueOf(3.14).doubleValue();
+```
+
+### 转为其他数值类型:`intValue()` / `longValue()` / `floatValue()`
+
+```java
+public int intValue()
+public long longValue()
+public float floatValue()
+```
 
 ```java
 Double num = Double.valueOf(3.14);
-
-// 转为基本类型
-double val = num.doubleValue();
-float f = num.floatValue();
-int i = num.intValue();     // 3（截断小数）
+int i = num.intValue(); // 3（截断小数）
 long l = num.longValue();
+```
 
-// 解析字符串
-Double.parseDouble("3.14");              // 3.14
-Double.parseDouble("1.5e2");             // 150.0
+### 转为字符串:`toString()`
 
-// 特殊值判断
-Double.isNaN(Double.NaN);                // true
-Double.isInfinite(Double.POSITIVE_INFINITY);  // true
-Double.isFinite(3.14);                   // true（Java 8+）
+```java
+public String toString()
+```
 
-// 比较
-Double d1 = Double.valueOf(1.0);
-Double d2 = Double.valueOf(2.0);
-d1.compareTo(d2);    // -1
-Double.compare(1.0, 2.0);  // -1
+```java
+Double.valueOf(3.14).toString(); // "3.14"
+```
 
-// 数学运算
-Double.max(1.0, 2.0);    // 2.0
-Double.min(1.0, 2.0);    // 1.0
-Double.sum(1.0, 2.0);    // 3.0
+### 判断是否 NaN:`isNaN()`
 
-// 位操作
-Double.doubleToLongBits(3.14);    // 将 double 转为 long 位表示
-Double.longBitsToDouble(4614253070214989087L);  // 将 long 位表示转为 double
+```java
+public boolean isNaN()
+```
+
+```java
+Double.valueOf(Double.NaN).isNaN(); // true
+```
+
+### 判断是否无穷大:`isInfinite()`
+
+```java
+public boolean isInfinite()
+```
+
+### 比较大小:`compareTo(Double anotherDouble)`
+
+```java
+public int compareTo(Double anotherDouble)
+```
+
+```java
+Double.valueOf(1.0).compareTo(Double.valueOf(2.0)); // -1
+```
+
+### 判断相等:`equals(Object obj)`
+
+```java
+public boolean equals(Object obj)
+```
+
+### 返回哈希码:`hashCode()`
+
+```java
+public int hashCode()
+```
+
+## 静态方法
+
+### 获取包装对象:`valueOf(double d)`
+
+```java
+public static Double valueOf(double d)
+public static Double valueOf(String s) throws NumberFormatException
+```
+
+```java
+Double.valueOf(3.14);
+Double.valueOf("1.5e10"); // 1.5E10
+```
+
+### 解析字符串:`parseDouble(String s)`
+
+```java
+public static double parseDouble(String s) throws NumberFormatException
+```
+
+```java
+Double.parseDouble("3.14");  // 3.14
+Double.parseDouble("1.5e2"); // 150.0
+```
+
+### 转为字符串:`toString(double d)`
+
+```java
+public static String toString(double d)
+```
+
+### 特殊值判断:`isNaN(double v)` / `isInfinite(double v)` / `isFinite(double v)`
+
+```java
+public static boolean isNaN(double v)
+public static boolean isInfinite(double v)
+public static boolean isFinite(double v) // Java 8+
+```
+
+```java
+Double.isNaN(Double.NaN);               // true
+Double.isInfinite(Double.POSITIVE_INFINITY); // true
+Double.isFinite(3.14);                  // true
+```
+
+### 比较两个值:`compare(double d1, double d2)`
+
+```java
+public static int compare(double d1, double d2)
+```
+
+### 数学运算:`max(double a, double b)` / `min(double a, double b)` / `sum(double a, double b)`
+
+```java
+public static double max(double a, double b)
+public static double min(double a, double b)
+public static double sum(double a, double b)
+```
+
+### 位表示转换:`doubleToLongBits(double value)` / `longBitsToDouble(long bits)`
+
+```java
+public static long doubleToLongBits(double value)
+public static double longBitsToDouble(long bits)
+```
+
+```java
+Double.doubleToLongBits(3.14);              // double 转 long 位表示
+Double.longBitsToDouble(4614253070214989087L); // long 位表示转 double
 ```
 
 ## NaN 的特殊行为
 
 ```java
-// NaN 不等于任何值，包括自身
-System.out.println(Double.NaN == Double.NaN);  // false
-System.out.println(Double.NaN.equals(Double.NaN));  // true
-
-// 使用 isNaN() 判断
-Double d = Double.valueOf(Double.NaN);
-System.out.println(d.isNaN());  // true
+System.out.println(Double.NaN == Double.NaN); // false
+System.out.println(Double.valueOf(Double.NaN).equals(Double.valueOf(Double.NaN))); // true
 ```
+
+> 判断 NaN 应使用 `isNaN()`，不要用 `==`。
 
 ## 精度问题
 
 ```java
-// 浮点数精度问题
-System.out.println(0.1 + 0.2);  // 0.30000000000000004
-System.out.println(0.1 + 0.2 == 0.3);  // false
-
-// 精确计算应使用 BigDecimal
+System.out.println(0.1 + 0.2);        // 0.30000000000000004
+System.out.println(0.1 + 0.2 == 0.3); // false
 ```
 
----
+> 精确计算应使用 `BigDecimal`。
 
 ## 参考
 

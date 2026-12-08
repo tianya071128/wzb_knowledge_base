@@ -11,73 +11,162 @@
 ## 常用字段
 
 ```java
-// 最大值
-Short.MAX_VALUE;    // 32767
-
-// 最小值
-Short.MIN_VALUE;    // -32768
-
-// 占用的位数
-Short.SIZE;         // 16
-
-// 占用的字节数
-Short.BYTES;        // 2
+Short.MAX_VALUE; // 32767
+Short.MIN_VALUE; // -32768
+Short.SIZE;      // 16（位数）
+Short.BYTES;     // 2（字节数）
 ```
 
-## 创建 Short
+## 构造器
+
+### 包装基本值:`Short(short value)`
 
 ```java
-// 使用 valueOf（推荐）
-Short s1 = Short.valueOf((short) 1000);
-
-// 使用 parseShort 解析字符串
-short s2 = Short.parseShort("1000");  // 返回 short
-Short s3 = Short.valueOf("1000");     // 返回 Short
-
-// 指定进制
-Short s4 = Short.valueOf("FF", 16);   // 255（十六进制）
+public Short(short value) // @Deprecated（Java 9+）
 ```
 
-## 常用方法
+构造器已废弃，**推荐使用 `valueOf()`**。
+
+```java
+Short s = Short.valueOf((short) 1000); // 推荐
+```
+
+### 包装字符串:`Short(String s)`
+
+```java
+public Short(String s) throws NumberFormatException // @Deprecated
+```
+
+```java
+Short s = Short.valueOf("1000"); // 推荐替代
+```
+
+## 实例方法
+
+### 转为 short:`shortValue()`
+
+```java
+public short shortValue()
+```
+
+```java
+short val = Short.valueOf((short) 1000).shortValue();
+```
+
+### 转为其他数值类型:`intValue()` / `longValue()` / `floatValue()` / `doubleValue()`
+
+```java
+public int intValue()
+public long longValue()
+public float floatValue()
+public double doubleValue()
+```
 
 ```java
 Short s = Short.valueOf((short) 1000);
-
-// 转为基本类型
-short val = s.shortValue();
 int i = s.intValue();
 long l = s.longValue();
+```
 
-// 解析字符串
-Short.parseShort("1000");            // 1000（十进制）
-Short.parseShort("1010", 2);         // 10（二进制）
-Short.parseShort("FF", 16);          // 255（十六进制）
+### 转为字符串:`toString()`
 
-// 转为字符串
-Short.toString((short) 1000);        // "1000"
-Short.toString((short) 10, 2);       // "1010"（二进制表示）
-Short.toString((short) 255, 16);     // "ff"（十六进制表示）
+```java
+public String toString()
+```
 
-// 反转字节顺序
-short original = (short) 0x1234;
-short reversed = Short.reverseBytes(original);  // 0x3412
+```java
+Short.valueOf((short) 1000).toString(); // "1000"
+```
+
+### 比较大小:`compareTo(Short anotherShort)`
+
+```java
+public int compareTo(Short anotherShort)
+```
+
+```java
+Short.valueOf((short) 10).compareTo(Short.valueOf((short) 20)); // -10
+```
+
+### 判断相等:`equals(Object obj)`
+
+```java
+public boolean equals(Object obj)
+```
+
+### 返回哈希码:`hashCode()`
+
+```java
+public int hashCode()
+```
+
+## 静态方法
+
+### 获取包装对象:`valueOf(short s)`
+
+```java
+public static Short valueOf(short s)
+public static Short valueOf(String s) throws NumberFormatException
+public static Short valueOf(String s, int radix)
+```
+
+```java
+Short.valueOf((short) 1000);
+Short.valueOf("FF", 16); // 255
+```
+
+### 解析字符串:`parseShort(String s)`
+
+```java
+public static short parseShort(String s) throws NumberFormatException
+public static short parseShort(String s, int radix)
+```
+
+```java
+Short.parseShort("1000");     // 1000
+Short.parseShort("1010", 2);  // 10
+Short.parseShort("FF", 16);   // 255
+```
+
+### 转为字符串:`toString(short s)`
+
+```java
+public static String toString(short s)
+```
+
+```java
+Short.toString((short) 1000); // "1000"
+```
+
+### 比较两个值:`compare(short x, short y)`
+
+```java
+public static int compare(short x, short y)
+```
+
+### 反转字节顺序:`reverseBytes(short s)`
+
+```java
+public static short reverseBytes(short s)
+```
+
+```java
+Short.reverseBytes((short) 0x1234); // 0x3412
 ```
 
 ## 缓存机制
 
-Short 内部维护了缓存（-128 ~ 127）：
+Short 缓存了 -128 ~ 127：
 
 ```java
 Short s1 = Short.valueOf((short) 100);
 Short s2 = Short.valueOf((short) 100);
-System.out.println(s1 == s2);  // true（在缓存范围内）
+System.out.println(s1 == s2); // true
 
 Short s3 = Short.valueOf((short) 1000);
 Short s4 = Short.valueOf((short) 1000);
-System.out.println(s3 == s4);  // false（超出缓存范围）
+System.out.println(s3 == s4); // false
 ```
-
----
 
 ## 参考
 

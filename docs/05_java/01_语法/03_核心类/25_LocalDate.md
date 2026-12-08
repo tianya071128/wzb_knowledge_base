@@ -8,107 +8,156 @@
 - **不包含时间和时区**：只表示日期
 - **精度**：天
 
-## 创建 LocalDate
+## 构造器说明
+
+`LocalDate` 构造器私有，**不能 `new`**，通过静态工厂方法创建：
 
 ```java
-// 当前日期
-LocalDate today = LocalDate.now();
-
-// 指定日期
-LocalDate date1 = LocalDate.of(2024, 1, 15);       // 2024-01-15
-LocalDate date2 = LocalDate.of(2024, Month.JANUARY, 15);  // 2024-01-15
-
-// 从字符串解析
-LocalDate date3 = LocalDate.parse("2024-01-15");           // 2024-01-15
-LocalDate date4 = LocalDate.parse("20240115", DateTimeFormatter.BASIC_ISO_DATE);
-
-// 从时间戳创建（需要时区）
-LocalDate date5 = LocalDate.ofInstant(Instant.now(), ZoneId.of("Asia/Shanghai"));
-
-// 从年份和一年中的第几天创建
-LocalDate date6 = LocalDate.ofYearDay(2024, 100);  // 2024-04-09
-
-// 从年份和月份的第几天创建
-LocalDate date7 = LocalDate.of(2024, 1, 15);  // 2024-01-15
+LocalDate today = LocalDate.now();                 // 当前日期
+LocalDate d1 = LocalDate.of(2024, 1, 15);          // 2024-01-15
+LocalDate d2 = LocalDate.of(2024, Month.JANUARY, 15);
+LocalDate d3 = LocalDate.parse("2024-01-15");      // 解析字符串
+LocalDate d4 = LocalDate.ofYearDay(2024, 100);     // 一年中的第 100 天
 ```
 
-## 常用操作
+## 实例方法
 
-### 获取
+### 获取字段:`getYear()` / `getMonthValue()` / `getDayOfMonth()`
+
+```java
+public int getYear()
+public int getMonthValue()
+public int getDayOfMonth()
+public Month getMonth()
+public DayOfWeek getDayOfWeek()
+public int getDayOfYear()
+```
 
 ```java
 LocalDate date = LocalDate.of(2024, 1, 15);
-
-date.getYear();         // 2024
-date.getMonth();        // JANUARY
-date.getMonthValue();   // 1
-date.getDayOfMonth();   // 15
-date.getDayOfYear();    // 15（一年中的第 15 天）
-date.getDayOfWeek();    // MONDAY
-date.lengthOfMonth();   // 31（当月天数）
-date.lengthOfYear();    // 366（是否闰年）
-date.isLeapYear();      // true（是否闰年）
+date.getYear();       // 2024
+date.getMonthValue(); // 1
+date.getDayOfMonth(); // 15
+date.getDayOfWeek();  // MONDAY
 ```
 
-### 修改
+### 月份/年份天数:`lengthOfMonth()` / `lengthOfYear()` / `isLeapYear()`
 
 ```java
-LocalDate date = LocalDate.of(2024, 1, 15);
-
-date.withYear(2025);           // 2025-01-15
-date.withMonth(6);             // 2024-06-15
-date.withDayOfMonth(20);       // 2024-01-20
-date.withDayOfYear(100);       // 2024-04-09
-
-// 加减
-date.plusYears(1);             // 2025-01-15
-date.plusMonths(2);            // 2024-03-15
-date.plusWeeks(1);             // 2024-01-22
-date.plusDays(10);             // 2024-01-25
-date.minusYears(1);            // 2023-01-15
+public int lengthOfMonth()
+public int lengthOfYear()
+public boolean isLeapYear()
 ```
-
-### 比较
 
 ```java
-LocalDate date1 = LocalDate.of(2024, 1, 15);
-LocalDate date2 = LocalDate.of(2024, 6, 20);
-
-date1.isBefore(date2);   // true
-date1.isAfter(date2);    // false
-date1.equals(date2);     // false
-date1.compareTo(date2);  // 负数
+date.lengthOfMonth(); // 31
+date.isLeapYear();    // true
 ```
 
-### 计算间隔
+### 修改字段:`withYear(int)` / `withMonth(int)` / `withDayOfMonth(int)`
 
 ```java
-LocalDate date1 = LocalDate.of(2024, 1, 15);
-LocalDate date2 = LocalDate.of(2024, 6, 20);
-
-// 使用 Period
-Period period = Period.between(date1, date2);
-period.getYears();    // 0
-period.getMonths();   // 5
-period.getDays();     // 5
-
-// 使用 ChronoUnit
-long days = ChronoUnit.DAYS.between(date1, date2);  // 157
-long months = ChronoUnit.MONTHS.between(date1, date2);  // 5
+public LocalDate withYear(int year)
+public LocalDate withMonth(int month)
+public LocalDate withDayOfMonth(int dayOfMonth)
 ```
 
-### 格式化
+返回新对象。
 
 ```java
-LocalDate date = LocalDate.of(2024, 1, 15);
-
-date.toString();                    // "2024-01-15"
-date.format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));   // "2024/01/15"
-date.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日")); // "2024年01月15日"
-date.format(DateTimeFormatter.ISO_LOCAL_DATE);            // "2024-01-15"
+date.withYear(2025);     // 2025-01-15
+date.withDayOfMonth(20); // 2024-01-20
 ```
 
----
+### 加减日期:`plusYears(long)` / `plusMonths(long)` / `plusWeeks(long)` / `plusDays(long)`
+
+```java
+public LocalDate plusYears(long years)
+public LocalDate plusMonths(long months)
+public LocalDate plusWeeks(long weeks)
+public LocalDate plusDays(long days)
+// 对应 minusXxx
+```
+
+```java
+date.plusDays(10);  // 2024-01-25
+date.minusYears(1); // 2023-01-15
+```
+
+### 比较:`isBefore(LocalDate)` / `isAfter(LocalDate)` / `compareTo(LocalDate)`
+
+```java
+public boolean isBefore(LocalDate other)
+public boolean isAfter(LocalDate other)
+public int compareTo(LocalDate other)
+```
+
+```java
+LocalDate.of(2024, 1, 15).isBefore(LocalDate.of(2024, 6, 20)); // true
+```
+
+### 格式化:`format(DateTimeFormatter formatter)` / `toString()`
+
+```java
+public String format(DateTimeFormatter formatter)
+public String toString()
+```
+
+```java
+date.format(DateTimeFormatter.ofPattern("yyyy/MM/dd")); // "2024/01/15"
+date.toString(); // "2024-01-15"
+```
+
+## 静态方法
+
+### 获取当前日期:`now()`
+
+```java
+public static LocalDate now()
+```
+
+### 指定日期:`of(int year, int month, int dayOfMonth)`
+
+```java
+public static LocalDate of(int year, int month, int dayOfMonth)
+public static LocalDate of(int year, Month month, int dayOfMonth)
+```
+
+### 解析字符串:`parse(CharSequence text)`
+
+```java
+public static LocalDate parse(CharSequence text)
+public static LocalDate parse(CharSequence text, DateTimeFormatter formatter)
+```
+
+### 从时间戳创建:`ofInstant(Instant instant, ZoneId zone)`
+
+```java
+public static LocalDate ofInstant(Instant instant, ZoneId zone)
+```
+
+```java
+LocalDate.ofInstant(Instant.now(), ZoneId.of("Asia/Shanghai"));
+```
+
+### 从一年中第几天创建:`ofYearDay(int year, int dayOfYear)`
+
+```java
+public static LocalDate ofYearDay(int year, int dayOfYear)
+```
+
+## 计算间隔
+
+```java
+LocalDate d1 = LocalDate.of(2024, 1, 15);
+LocalDate d2 = LocalDate.of(2024, 6, 20);
+
+Period period = Period.between(d1, d2);
+period.getMonths(); // 5
+period.getDays();   // 5
+
+long days = ChronoUnit.DAYS.between(d1, d2); // 157
+```
 
 ## 参考
 

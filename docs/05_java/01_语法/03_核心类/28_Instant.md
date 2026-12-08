@@ -9,128 +9,109 @@
 - **精度**：纳秒级
 - **用途**：记录事件发生的精确时刻
 
-## 创建 Instant
+## 构造器说明
+
+`Instant` 构造器私有，**不能 `new`**，通过静态工厂方法创建：
 
 ```java
-// 当前时刻
 Instant now = Instant.now();
-
-// 从时间戳创建
-Instant instant1 = Instant.ofEpochSecond(1705305045);      // 秒级
-Instant instant2 = Instant.ofEpochMilli(1705305045000L);   // 毫秒级
-Instant instant3 = Instant.ofEpochSecond(1705305045, 123456789);  // 秒 + 纳秒
-
-// 从时间戳字符串解析
-Instant instant4 = Instant.parse("2024-01-15T06:30:45Z");
-
-// 从 LocalDateTime 创建（需要时区偏移）
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30);
-Instant instant5 = dt.toInstant(ZoneOffset.ofHours(8));
+Instant i1 = Instant.ofEpochSecond(1705305045);    // 秒级时间戳
+Instant i2 = Instant.ofEpochMilli(1705305045000L); // 毫秒级时间戳
+Instant i3 = Instant.parse("2024-01-15T06:30:45Z");
 ```
 
-## 常用操作
+## 实例方法
 
-### 获取
+### 获取时间戳:`getEpochSecond()` / `toEpochMilli()` / `getNano()`
 
 ```java
-Instant instant = Instant.now();
-
-instant.getEpochSecond();  // 秒级时间戳
-instant.toEpochMilli();    // 毫秒级时间戳
-instant.getNano();         // 纳秒部分（0-999999999）
+public long getEpochSecond()
+public long toEpochMilli()
+public int getNano()
 ```
 
-### 修改
-
 ```java
-Instant instant = Instant.now();
-
-instant.plusSeconds(60);     // 加 60 秒
-instant.plusMillis(1000);    // 加 1000 毫秒
-instant.plusNanos(1000000);  // 加 1000000 纳秒
-instant.minusSeconds(60);    // 减 60 秒
+instant.getEpochSecond(); // 秒级时间戳
+instant.toEpochMilli();   // 毫秒级时间戳
+instant.getNano();        // 纳秒部分
 ```
 
-### 比较
+### 加减:`plusSeconds(long)` / `plusMillis(long)` / `plusNanos(long)`
 
 ```java
-Instant instant1 = Instant.now();
-Instant instant2 = instant1.plusSeconds(60);
-
-instant1.isBefore(instant2);   // true
-instant1.isAfter(instant2);    // false
-instant1.equals(instant2);     // false
+public Instant plusSeconds(long seconds)
+public Instant plusMillis(long millis)
+public Instant plusNanos(long nanos)
+// 对应 minusXxx
 ```
 
-### 计算间隔
-
 ```java
-Instant instant1 = Instant.now();
-Instant instant2 = instant1.plusSeconds(3600);  // 1 小时后
-
-// 使用 Duration
-Duration duration = Duration.between(instant1, instant2);
-duration.getSeconds();  // 3600
-duration.toMinutes();   // 60
-duration.toHours();     // 1
-
-// 使用 ChronoUnit
-long seconds = ChronoUnit.SECONDS.between(instant1, instant2);  // 3600
+instant.plusSeconds(60); // 加 60 秒
 ```
 
-### 时区转换
+### 比较:`isBefore(Instant)` / `isAfter(Instant)`
 
 ```java
-Instant instant = Instant.now();
+public boolean isBefore(Instant other)
+public boolean isAfter(Instant other)
+```
 
-// 转为 ZonedDateTime
+```java
+instant1.isBefore(instant2); // true
+```
+
+### 附加时区:`atZone(ZoneId zone)` / `atOffset(ZoneOffset offset)`
+
+```java
+public ZonedDateTime atZone(ZoneId zone)
+public OffsetDateTime atOffset(ZoneOffset offset)
+```
+
+```java
+instant.atZone(ZoneId.of("Asia/Shanghai")); // 转为带时区时间
+```
+
+## 静态方法
+
+### 获取当前时刻:`now()`
+
+```java
+public static Instant now()
+```
+
+### 从时间戳创建:`ofEpochSecond(long)` / `ofEpochMilli(long)`
+
+```java
+public static Instant ofEpochSecond(long epochSecond)
+public static Instant ofEpochSecond(long epochSecond, long nanoAdjustment)
+public static Instant ofEpochMilli(long epochMilli)
+```
+
+### 解析字符串:`parse(CharSequence text)`
+
+```java
+public static Instant parse(CharSequence text)
+```
+
+## 计算间隔
+
+```java
+Instant i1 = Instant.now();
+Instant i2 = i1.plusSeconds(3600);
+
+Duration duration = Duration.between(i1, i2);
+duration.toHours(); // 1
+
+long seconds = ChronoUnit.SECONDS.between(i1, i2); // 3600
+```
+
+## 与其他类型转换
+
+```java
 ZonedDateTime zdt = instant.atZone(ZoneId.of("Asia/Shanghai"));
-// 2024-01-15T14:30:45+08:00[Asia/Shanghai]
-
-// 转为 OffsetDateTime
-OffsetDateTime odt = instant.atOffset(ZoneOffset.ofHours(8));
-// 2024-01-15T14:30:45+08:00
-
-// 转为 LocalDateTime（需要时区偏移）
 LocalDateTime dt = LocalDateTime.ofInstant(instant, ZoneId.of("Asia/Shanghai"));
+Date legacyDate = Date.from(instant); // 旧 API
 ```
-
-### 转换成其他类型
-
-```java
-Instant instant = Instant.now();
-
-// 转为 ZonedDateTime（指定时区）
-ZonedDateTime zdt = instant.atZone(ZoneId.of("Asia/Shanghai"));
-// 2024-01-15T14:30:45+08:00[Asia/Shanghai]
-
-// 转为 OffsetDateTime（指定时区偏移）
-OffsetDateTime odt = instant.atOffset(ZoneOffset.ofHours(8));
-// 2024-01-15T14:30:45+08:00
-
-// 转为 LocalDateTime（指定时区）
-LocalDateTime dt = LocalDateTime.ofInstant(instant, ZoneId.of("Asia/Shanghai"));
-// 2024-01-15T14:30:45
-
-// 转为 LocalDate（指定时区）
-LocalDate date = LocalDate.ofInstant(instant, ZoneId.of("Asia/Shanghai"));
-// 2024-01-15
-
-// 转为 LocalTime（指定时区）
-LocalTime time = LocalTime.ofInstant(instant, ZoneId.of("Asia/Shanghai"));
-// 14:30:45
-
-// 转为时间戳（秒）
-long seconds = instant.getEpochSecond();
-
-// 转为时间戳（毫秒）
-long millis = instant.toEpochMilli();
-
-// 转为 Date（Java 8 之前的旧 API）
-Date legacyDate = Date.from(instant);
-```
-
----
 
 ## 参考
 

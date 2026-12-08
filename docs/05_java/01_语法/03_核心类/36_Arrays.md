@@ -1,268 +1,163 @@
 # Arrays
 
-`Arrays` 是 Java 提供的数组工具类，包含用于数组操作的各种方法，如排序、搜索、比较、填充等。
+`java.util.Arrays` 是 Java 提供的数组工具类，包含排序、搜索、比较、填充等数组操作方法。
 
-## 常用方法概览
+## 构造器
 
-| 方法             | 说明                       |
-| ---------------- | -------------------------- |
-| `sort()`         | 对数组进行排序             |
-| `binarySearch()` | 二分查找（数组必须已排序） |
-| `equals()`       | 比较两个数组是否相等       |
-| `fill()`         | 用指定值填充数组           |
-| `copyOf()`       | 复制数组到指定长度         |
-| `copyOfRange()`  | 复制数组指定范围的元素     |
-| `asList()`       | 将数组转换为 List          |
-| `toString()`     | 返回数组的字符串表示       |
-
-## 排序：sort()
-
-对数组进行升序排序：
+### 私有构造器:`Arrays()`
 
 ```java
-import java.util.Arrays;
-
-// 基本类型排序
-int[] numbers = {5, 2, 8, 1, 9, 3};
-Arrays.sort(numbers);
-System.out.println(Arrays.toString(numbers));  // [1, 2, 3, 5, 8, 9]
-
-// 字符串排序
-String[] names = {"Charlie", "Alice", "Bob"};
-Arrays.sort(names);
-System.out.println(Arrays.toString(names));  // [Alice, Bob, Charlie]
+private Arrays() {}
 ```
 
-### 指定范围排序
+纯静态工具类，**不能创建实例**，所有功能通过类名调用。
+
+## 实例方法
+
+`Arrays` **没有实例方法**，所有方法都是静态方法。
+
+## 静态方法
+
+### 排序:`sort(...)`
 
 ```java
-int[] arr = {5, 2, 8, 1, 9, 3};
-// 对索引 1（包含）到 4（不包含）的元素排序
-Arrays.sort(arr, 1, 4);
-System.out.println(Arrays.toString(arr));  // [5, 1, 2, 8, 9, 3]
+static void sort(int[] a)
+static void sort(int[] a, int fromIndex, int toIndex)
+static <T> void sort(T[] a, Comparator<? super T> c)
 ```
 
-### 自定义排序（降序）
-
 ```java
-Integer[] numbers = {5, 2, 8, 1, 9, 3};
+int[] numbers = {5, 2, 8, 1, 9};
+Arrays.sort(numbers); // [1, 2, 5, 8, 9]
+Arrays.sort(numbers, 1, 4); // 指定范围排序
 
-// 使用 Comparator 降序排序
-Arrays.sort(numbers, (a, b) -> b - a);
-System.out.println(Arrays.toString(numbers));  // [9, 8, 5, 3, 2, 1]
-
-// 或者使用 Comparator.reverseOrder()
-Arrays.sort(numbers, Comparator.reverseOrder());
+Integer[] nums = {5, 2, 8};
+Arrays.sort(nums, Comparator.reverseOrder()); // 降序
 ```
 
-> **注意**：基本类型数组不支持自定义排序，需要使用包装类型数组。
+> 基本类型数组不支持自定义排序，需用包装类型数组。
 
-## 二分查找：binarySearch()
-
-在**已排序**的数组中查找指定元素的索引：
+### 并行排序:`parallelSort(...)`
 
 ```java
-int[] arr = {1, 2, 3, 5, 8, 9};
-
-// 查找存在的元素
-int index = Arrays.binarySearch(arr, 5);
-System.out.println(index);  // 3
-
-// 查找不存在的元素
-int index2 = Arrays.binarySearch(arr, 4);
-System.out.println(index2);  // 负数（插入点的负值 - 1）
+static void parallelSort(int[] a) // Java 8+
 ```
 
-> **注意**：数组必须已排序，否则结果不正确。
-
-## 比较数组：equals()
-
-比较两个数组是否相等（长度相同且对应元素相等）：
+利用多核 CPU，大数据量时更快。
 
 ```java
-int[] arr1 = {1, 2, 3};
-int[] arr2 = {1, 2, 3};
-int[] arr3 = {1, 2, 4};
-
-System.out.println(Arrays.equals(arr1, arr2));  // true
-System.out.println(Arrays.equals(arr1, arr3));  // false
-
-// 深度比较（多维数组）
-int[][] matrix1 = {{1, 2}, {3, 4}};
-int[][] matrix2 = {{1, 2}, {3, 4}};
-System.out.println(Arrays.deepEquals(matrix1, matrix2));  // true
-```
-
-## 填充数组：fill()
-
-用指定值填充数组：
-
-```java
-// 填充整个数组
-int[] arr = new int[5];
-Arrays.fill(arr, 10);
-System.out.println(Arrays.toString(arr));  // [10, 10, 10, 10, 10]
-
-// 填充指定范围
-int[] arr2 = {1, 2, 3, 4, 5};
-Arrays.fill(arr2, 1, 4, 0);  // 索引 1（包含）到 4（不包含）填充为 0
-System.out.println(Arrays.toString(arr2));  // [1, 0, 0, 0, 5]
-```
-
-## 复制数组
-
-### copyOf() - 复制指定长度
-
-```java
-int[] original = {1, 2, 3, 4, 5};
-
-// 复制为更长的数组（多余位置填 0）
-int[] longer = Arrays.copyOf(original, 8);
-System.out.println(Arrays.toString(longer));  // [1, 2, 3, 4, 5, 0, 0, 0]
-
-// 复制为更短的数组（截断）
-int[] shorter = Arrays.copyOf(original, 3);
-System.out.println(Arrays.toString(shorter));  // [1, 2, 3]
-```
-
-### copyOfRange() - 复制指定范围
-
-```java
-int[] original = {1, 2, 3, 4, 5};
-
-// 复制索引 1（包含）到 4（不包含）的元素
-int[] sub = Arrays.copyOfRange(original, 1, 4);
-System.out.println(Arrays.toString(sub));  // [2, 3, 4]
-```
-
-## 数组转集合：asList()
-
-将数组转换为 `List`：
-
-```java
-// 字符串数组转 List
-String[] names = {"Alice", "Bob", "Charlie"};
-List<String> list = Arrays.asList(names);
-System.out.println(list);  // [Alice, Bob, Charlie]
-
-// 注意：返回的 List 大小固定，不能添加或删除元素
-// list.add("David");  // ❌ UnsupportedOperationException
-```
-
-### 常见陷阱
-
-```java
-// ❌ 错误：基本类型数组不能直接转 List
-int[] numbers = {1, 2, 3};
-List<int[]> wrongList = Arrays.asList(numbers);  // 得到的是 List<int[]>，不是 List<Integer>
-
-// ✅ 正确：使用包装类型
-Integer[] nums = {1, 2, 3};
-List<Integer> correctList = Arrays.asList(nums);
-
-// ✅ 或者使用 Stream（Java 8+）
-List<Integer> streamList = Arrays.stream(numbers).boxed().collect(Collectors.toList());
-```
-
-## 字符串表示：toString()
-
-将数组转换为可读的字符串：
-
-```java
-int[] arr = {1, 2, 3, 4, 5};
-System.out.println(Arrays.toString(arr));  // [1, 2, 3, 4, 5]
-
-// 多维数组使用 deepToString()
-int[][] matrix = {{1, 2}, {3, 4}};
-System.out.println(Arrays.deepToString(matrix));  // [[1, 2], [3, 4]]
-```
-
-## 其他实用方法
-
-### stream() - 获取数组流（Java 8+）
-
-```java
-int[] numbers = {1, 2, 3, 4, 5};
-
-// 求和
-int sum = Arrays.stream(numbers).sum();
-System.out.println(sum);  // 15
-
-// 最大值
-int max = Arrays.stream(numbers).max().orElse(0);
-System.out.println(max);  // 5
-
-// 过滤并收集
-List<Integer> evenNumbers = Arrays.stream(numbers)
-    .filter(n -> n % 2 == 0)
-    .boxed()
-    .collect(Collectors.toList());
-System.out.println(evenNumbers);  // [2, 4]
-```
-
-### parallelSort() - 并行排序（Java 8+）
-
-```java
-int[] largeArray = new int[1000000];
-// 填充随机数
-new Random().ints(largeArray).forEach(System.out::println);
-
-// 并行排序（利用多核 CPU，大数据量时更快）
 Arrays.parallelSort(largeArray);
 ```
 
-### mismatch() - 查找不匹配位置（Java 9+）
+### 二分查找:`binarySearch(...)`
 
 ```java
-int[] arr1 = {1, 2, 3, 4, 5};
-int[] arr2 = {1, 2, 9, 4, 5};
-
-int mismatchIndex = Arrays.mismatch(arr1, arr2);
-System.out.println(mismatchIndex);  // 2（索引 2 处开始不同）
-
-// 完全相同返回 -1
-int[] arr3 = {1, 2, 3, 4, 5};
-System.out.println(Arrays.mismatch(arr1, arr3));  // -1
+static int binarySearch(int[] a, int key)
 ```
 
-## 完整示例
+要求数组**已排序**，不存在返回负数（插入点负值 - 1）。
 
 ```java
-import java.util.Arrays;
+Arrays.binarySearch(new int[]{1, 2, 3, 5, 8}, 5); // 3
+```
 
-public class ArraysDemo {
-    public static void main(String[] args) {
-        // 创建数组
-        int[] scores = {85, 92, 78, 95, 88, 76, 90};
+### 比较数组:`equals(...)` / `deepEquals(...)`
 
-        // 排序
-        Arrays.sort(scores);
-        System.out.println("排序后：" + Arrays.toString(scores));
+```java
+static boolean equals(int[] a, int[] a2)
+static boolean deepEquals(Object[] a1, Object[] a2)
+```
 
-        // 查找
-        int index = Arrays.binarySearch(scores, 90);
-        System.out.println("90 分的索引：" + index);
+```java
+Arrays.equals(new int[]{1, 2}, new int[]{1, 2}); // true
+Arrays.deepEquals(matrix1, matrix2); // 多维数组深度比较
+```
 
-        // 复制部分数组
-        int[] topScores = Arrays.copyOfRange(scores, 4, scores.length);
-        System.out.println("较高分数：" + Arrays.toString(topScores));
+### 填充:`fill(...)`
 
-        // 填充
-        int[] defaults = new int[5];
-        Arrays.fill(defaults, 60);
-        System.out.println("默认分数：" + Arrays.toString(defaults));
+```java
+static void fill(int[] a, int val)
+static void fill(int[] a, int fromIndex, int toIndex, int val)
+```
 
-        // 转 List
-        Integer[] nums = {1, 2, 3, 4, 5};
-        List<Integer> list = Arrays.asList(nums);
-        System.out.println("List：" + list);
+```java
+int[] arr = new int[5];
+Arrays.fill(arr, 10); // [10, 10, 10, 10, 10]
+```
 
-        // 统计
-        int sum = Arrays.stream(scores).sum();
-        double avg = Arrays.stream(scores).average().orElse(0);
-        System.out.println("总分：" + sum + "，平均分：" + avg);
-    }
-}
+### 复制指定长度:`copyOf(...)`
+
+```java
+static int[] copyOf(int[] original, int newLength)
+```
+
+更长补 0，更短截断。
+
+```java
+Arrays.copyOf(new int[]{1, 2, 3}, 5); // [1, 2, 3, 0, 0]
+```
+
+### 复制指定范围:`copyOfRange(...)`
+
+```java
+static int[] copyOfRange(int[] original, int from, int to)
+```
+
+左闭右开。
+
+```java
+Arrays.copyOfRange(new int[]{1, 2, 3, 4, 5}, 1, 4); // [2, 3, 4]
+```
+
+### 数组转 List:`asList(T... a)`
+
+```java
+static <T> List<T> asList(T... a)
+```
+
+返回**固定大小**的 List，不能增删。
+
+```java
+List<String> list = Arrays.asList("Alice", "Bob");
+// list.add("C"); // UnsupportedOperationException
+```
+
+> 基本类型数组不能直接转 `List<Integer>`，需用包装类型或 `Arrays.stream(arr).boxed()`。
+
+### 字符串表示:`toString(...)` / `deepToString(...)`
+
+```java
+static String toString(int[] a)
+static String deepToString(Object[] a)
+```
+
+```java
+Arrays.toString(new int[]{1, 2, 3}); // "[1, 2, 3]"
+Arrays.deepToString(matrix);         // 多维数组
+```
+
+### 获取数组流:`stream(...)`
+
+```java
+static IntStream stream(int[] array) // Java 8+
+```
+
+```java
+int sum = Arrays.stream(new int[]{1, 2, 3}).sum(); // 6
+List<Integer> evens = Arrays.stream(numbers).filter(n -> n % 2 == 0)
+    .boxed().collect(Collectors.toList());
+```
+
+### 查找不匹配位置:`mismatch(...)`
+
+```java
+static int mismatch(int[] a, int[] a2) // Java 9+
+```
+
+返回首个不同元素的索引，完全相同返回 -1。
+
+```java
+Arrays.mismatch(new int[]{1, 2, 3}, new int[]{1, 2, 9}); // 2
 ```
 
 ## Arrays 与 Collections 对比
@@ -272,15 +167,13 @@ public class ArraysDemo {
 | **操作对象**   | 数组                    | 集合（List, Set, Map）           |
 | **排序**       | `Arrays.sort()`         | `Collections.sort()`             |
 | **查找**       | `Arrays.binarySearch()` | `Collections.binarySearch()`     |
-| **转数组**     | -                       | `collection.toArray()`           |
 | **转集合**     | `Arrays.asList()`       | -                                |
 | **不可变集合** | -                       | `Collections.unmodifiableList()` |
-| **单元素集合** | -                       | `Collections.singletonList()`    |
 
 ## 注意事项
 
-1. **排序后才能二分查找**：`binarySearch()` 要求数组已排序
-2. **基本类型 vs 包装类型**：基本类型数组不能直接用 `asList()` 转 List
-3. **`asList()` 返回固定大小的 List**：不能添加或删除元素
-4. **`toString()` vs `deepToString()`**：一维数组用 `toString()`，多维数组用 `deepToString()`
-5. **并行排序适用大数据量**：小数组用 `sort()` 即可
+1. `binarySearch()` 要求数组已排序；
+2. 基本类型数组不能直接用 `asList()` 转 `List<Integer>`；
+3. `asList()` 返回固定大小 List，不能增删；
+4. 一维数组用 `toString()`，多维用 `deepToString()`；
+5. 并行排序适用大数据量，小数组用 `sort()`。

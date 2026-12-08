@@ -8,91 +8,129 @@
 - **基于日期**：适用于 LocalDate 之间的计算
 - **单位**：年、月、日
 
-## 创建 Period
+## 构造器说明
+
+`Period` 构造器私有，**不能 `new`**，通过静态工厂方法创建：
 
 ```java
-// 指定年月日
-Period period1 = Period.of(2, 3, 15);  // 2年3月15天
-
-// 只指定年
-Period period2 = Period.ofYears(2);    // 2年
-
-// 只指定月
-Period period3 = Period.ofMonths(3);   // 3个月
-
-// 只指定日
-Period period4 = Period.ofDays(15);    // 15天
-
-// 指定周（转为日）
-Period period5 = Period.ofWeeks(2);    // 14天
-
-// 从两个日期计算
-LocalDate date1 = LocalDate.of(2024, 1, 15);
-LocalDate date2 = LocalDate.of(2024, 6, 20);
-Period period6 = Period.between(date1, date2);  // 5个月5天
-
-// 从字符串解析
-Period period7 = Period.parse("P2Y3M15D");  // 2年3月15天
-Period period8 = Period.parse("P1Y");       // 1年
-Period period9 = Period.parse("P15D");      // 15天
+Period p1 = Period.of(2, 3, 15);   // 2年3月15天
+Period p2 = Period.ofYears(2);     // 2年
+Period p3 = Period.ofMonths(3);    // 3个月
+Period p4 = Period.ofDays(15);     // 15天
+Period p5 = Period.between(date1, date2); // 两个日期间隔
+Period p6 = Period.parse("P2Y3M15D");     // 解析字符串
 ```
 
-## 常用操作
+## 实例方法
 
-### 获取
+### 获取字段:`getYears()` / `getMonths()` / `getDays()`
 
 ```java
-Period period = Period.of(2, 3, 15);
-
-period.getYears();   // 2
-period.getMonths();  // 3
-period.getDays();    // 15
-
-period.isZero();     // false
-period.isNegative(); // false
+public int getYears()
+public int getMonths()
+public int getDays()
 ```
-
-### 修改
 
 ```java
-Period period = Period.of(2, 3, 15);
-
-period.plusYears(1);     // 3年3月15天
-period.plusMonths(2);    // 2年5月15天
-period.plusDays(10);     // 2年3月25天
-period.minusYears(1);    // 1年3月15天
-period.minusMonths(1);   // 2年2月15天
-period.minusDays(5);     // 2年3月10天
-
-period.withYears(5);     // 5年3月15天
-period.withMonths(6);    // 2年6月15天
-period.withDays(20);     // 2年3月20天
+Period.of(2, 3, 15).getYears();  // 2
+Period.of(2, 3, 15).getMonths(); // 3
+Period.of(2, 3, 15).getDays();   // 15
 ```
 
-### 使用
+### 判断:`isZero()` / `isNegative()`
+
+```java
+public boolean isZero()
+public boolean isNegative()
+```
+
+### 加减:`plusYears(long)` / `plusMonths(long)` / `plusDays(long)`
+
+```java
+public Period plusYears(long years)
+public Period plusMonths(long months)
+public Period plusDays(long days)
+// 对应 minusXxx
+```
+
+```java
+period.plusYears(1); // 年数加 1
+```
+
+### 修改字段:`withYears(int)` / `withMonths(int)` / `withDays(int)`
+
+```java
+public Period withYears(int years)
+public Period withMonths(int months)
+public Period withDays(int days)
+```
+
+```java
+period.withYears(5); // 替换年数
+```
+
+### 规范化:`normalized()`
+
+```java
+public Period normalized()
+```
+
+将月数规范到 0-11（年进位），天数不变。
+
+## 静态方法
+
+### 指定年月日:`of(int years, int months, int days)`
+
+```java
+public static Period of(int years, int months, int days)
+```
+
+### 单一单位:`ofYears(int)` / `ofMonths(int)` / `ofWeeks(int)` / `ofDays(int)`
+
+```java
+public static Period ofYears(int years)
+public static Period ofMonths(int months)
+public static Period ofWeeks(int weeks)
+public static Period ofDays(int days)
+```
+
+```java
+Period.ofWeeks(2); // 14天
+```
+
+### 计算两个日期间隔:`between(LocalDate startDate, LocalDate endDate)`
+
+```java
+public static Period between(LocalDate startDate, LocalDate endDate)
+```
+
+```java
+Period.between(LocalDate.of(2024, 1, 15), LocalDate.of(2024, 6, 20)); // 5月5天
+```
+
+### 解析字符串:`parse(CharSequence text)`
+
+```java
+public static Period parse(CharSequence text)
+```
+
+```java
+Period.parse("P2Y3M15D"); // 2年3月15天
+```
+
+## 使用示例
 
 ```java
 LocalDate date = LocalDate.of(2024, 1, 15);
 Period period = Period.of(2, 3, 15);
 
-// 日期加上间隔
-LocalDate result1 = date.plus(period);  // 2026-04-30
+date.plus(period);  // 2026-04-30
+date.minus(period); // 减去间隔
 
-// 日期减去间隔
-LocalDate result2 = date.minus(period); // 2021-10-00 → 2021-09-30
+// 计算年龄
+Period age = Period.between(LocalDate.of(1990, 5, 15), LocalDate.now());
+System.out.println(age.getYears() + " 岁");
 ```
-
-### 计算年龄
-
-```java
-LocalDate birthday = LocalDate.of(1990, 5, 15);
-LocalDate today = LocalDate.now();
-
-Period age = Period.between(birthday, today);
-System.out.println("年龄: " + age.getYears() + " 岁 " + age.getMonths() + " 月 " + age.getDays() + " 天");
-```
-
----
 
 ## 参考
 

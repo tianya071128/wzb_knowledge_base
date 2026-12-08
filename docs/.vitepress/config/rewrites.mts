@@ -412,5 +412,10 @@ const rewrites: Record<string, string> = {
   '05_java/01_语法/06_IO/08_Reader.md': 'java/io/reader.md',
   '05_java/01_语法/06_IO/09_Writer.md': 'java/io/writer.md',
   '05_java/01_语法/06_IO/10_Zip操作.md': 'java/io/zip.md',
+  '05_java/01_语法/07_多线程/01_多线程概述.md': 'java/thread/home.md',
+  '05_java/01_语法/07_多线程/02_线程基础.md': 'java/thread/basics.md',
+  '05_java/01_语法/07_多线程/03_Thread类.md': 'java/thread/thread-class.md',
+  '05_java/01_语法/07_多线程/04_线程同步概述.md': 'java/thread/sync-overview.md',
+  '05_java/01_语法/07_多线程/05_synchronized.md': 'java/thread/synchronized.md',
 };
 export default rewrites;

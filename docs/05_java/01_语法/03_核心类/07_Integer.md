@@ -11,95 +11,211 @@
 ## 常用字段
 
 ```java
-// 最大值
-Integer.MAX_VALUE;    // 2147483647
-
-// 最小值
-Integer.MIN_VALUE;    // -2147483648
-
-// 占用的位数
-Integer.SIZE;         // 32
-
-// 占用的字节数
-Integer.BYTES;        // 4
+Integer.MAX_VALUE; // 2147483647
+Integer.MIN_VALUE; // -2147483648
+Integer.SIZE;      // 32（位数）
+Integer.BYTES;     // 4（字节数）
 ```
 
-## 创建 Integer
+## 构造器
+
+### 包装基本值:`Integer(int value)`
 
 ```java
-// 使用 valueOf（推荐）
-Integer i1 = Integer.valueOf(100);
-
-// 使用 parseInt 解析字符串
-int i2 = Integer.parseInt("100");       // 返回 int
-Integer i3 = Integer.valueOf("100");    // 返回 Integer
-
-// 指定进制
-Integer i4 = Integer.valueOf("FF", 16);    // 255（十六进制）
-Integer i5 = Integer.valueOf("1010", 2);   // 10（二进制）
+public Integer(int value) // @Deprecated（Java 9+）
 ```
 
-## 常用方法
+构造器已废弃，**推荐使用 `valueOf()`**。
+
+```java
+Integer i = Integer.valueOf(100); // 推荐
+```
+
+### 包装字符串:`Integer(String s)`
+
+```java
+public Integer(String s) throws NumberFormatException // @Deprecated
+```
+
+```java
+Integer i = Integer.valueOf("100"); // 推荐替代
+```
+
+## 实例方法
+
+### 转为 int:`intValue()`
+
+```java
+public int intValue()
+```
+
+```java
+int val = Integer.valueOf(100).intValue(); // 100
+```
+
+### 转为其他数值类型:`longValue()` / `floatValue()` / `doubleValue()`
+
+```java
+public long longValue()
+public float floatValue()
+public double doubleValue()
+```
 
 ```java
 Integer num = Integer.valueOf(100);
-
-// 转为基本类型
-int val = num.intValue();
 long l = num.longValue();
 double d = num.doubleValue();
+```
 
-// 解析字符串
-Integer.parseInt("100");               // 100（十进制）
-Integer.parseInt("1010", 2);           // 10（二进制）
-Integer.parseInt("FF", 16);            // 255（十六进制）
-Integer.parseInt("-100");              // -100
+### 转为字符串:`toString()`
 
-// 转为字符串
-Integer.toString(100);                 // "100"
-Integer.toString(10, 2);               // "1010"（二进制）
-Integer.toString(255, 16);             // "ff"（十六进制）
-Integer.toBinaryString(10);            // "1010"
-Integer.toHexString(255);              // "ff"
-Integer.toOctalString(8);              // "10"
+```java
+public String toString()
+```
 
-// 进制转换
-Integer.valueOf("1111", 2);            // 15（二进制转十进制）
+```java
+Integer.valueOf(100).toString(); // "100"
+```
 
-// 比较
-Integer i1 = Integer.valueOf(10);
-Integer i2 = Integer.valueOf(20);
-i1.compareTo(i2);  // -1（负数表示 i1 < i2）
-Integer.compare(10, 20);  // -1（静态方法）
-i1.equals(i2);     // false
+### 比较大小:`compareTo(Integer anotherInteger)`
 
-// 数学运算
-Integer.max(10, 20);   // 20
-Integer.min(10, 20);   // 10
-Integer.sum(10, 20);   // 30
+```java
+public int compareTo(Integer anotherInteger)
+```
 
-// 位操作
-Integer.reverseBytes(0x12345678);  // 反转字节顺序
-Integer.bitCount(15);              // 4（二进制中 1 的个数）
+```java
+Integer.valueOf(10).compareTo(Integer.valueOf(20)); // -1
+```
+
+### 判断相等:`equals(Object obj)`
+
+```java
+public boolean equals(Object obj)
+```
+
+```java
+Integer.valueOf(10).equals(Integer.valueOf(20)); // false
+```
+
+### 返回哈希码:`hashCode()`
+
+```java
+public int hashCode()
+```
+
+```java
+Integer.valueOf(100).hashCode(); // 100
+```
+
+## 静态方法
+
+### 获取包装对象:`valueOf(int i)`
+
+```java
+public static Integer valueOf(int i)
+public static Integer valueOf(String s) throws NumberFormatException
+public static Integer valueOf(String s, int radix)
+```
+
+```java
+Integer.valueOf(100);
+Integer.valueOf("FF", 16);  // 255
+Integer.valueOf("1010", 2); // 10
+```
+
+### 解析字符串:`parseInt(String s)`
+
+```java
+public static int parseInt(String s) throws NumberFormatException
+public static int parseInt(String s, int radix)
+```
+
+返回基本类型 `int`。
+
+```java
+Integer.parseInt("100");     // 100
+Integer.parseInt("1010", 2); // 10
+Integer.parseInt("FF", 16);  // 255
+```
+
+### 转为字符串:`toString(int i)`
+
+```java
+public static String toString(int i)
+public static String toString(int i, int radix)
+```
+
+```java
+Integer.toString(100);     // "100"
+Integer.toString(10, 2);   // "1010"
+Integer.toString(255, 16); // "ff"
+```
+
+### 进制字符串:`toBinaryString(int i)` / `toHexString(int i)` / `toOctalString(int i)`
+
+```java
+public static String toBinaryString(int i)
+public static String toHexString(int i)
+public static String toOctalString(int i)
+```
+
+```java
+Integer.toBinaryString(10); // "1010"
+Integer.toHexString(255);   // "ff"
+Integer.toOctalString(8);   // "10"
+```
+
+### 比较两个值:`compare(int x, int y)`
+
+```java
+public static int compare(int x, int y)
+```
+
+```java
+Integer.compare(10, 20); // -1
+```
+
+### 数学运算:`max(int a, int b)` / `min(int a, int b)` / `sum(int a, int b)`
+
+```java
+public static int max(int a, int b)
+public static int min(int a, int b)
+public static int sum(int a, int b)
+```
+
+```java
+Integer.max(10, 20); // 20
+Integer.min(10, 20); // 10
+Integer.sum(10, 20); // 30
+```
+
+### 位操作:`bitCount(int i)` / `reverseBytes(int i)`
+
+```java
+public static int bitCount(int i)
+public static int reverseBytes(int i)
+```
+
+```java
+Integer.bitCount(15);             // 4（二进制中 1 的个数）
+Integer.reverseBytes(0x12345678); // 反转字节顺序
 ```
 
 ## 缓存机制
 
-Integer 内部维护了缓存（-128 ~ 127）：
+Integer 缓存了 -128 ~ 127：
 
 ```java
 Integer i1 = Integer.valueOf(100);
 Integer i2 = Integer.valueOf(100);
-System.out.println(i1 == i2);  // true（在缓存范围内）
+System.out.println(i1 == i2); // true（缓存范围内）
 
 Integer i3 = Integer.valueOf(200);
 Integer i4 = Integer.valueOf(200);
-System.out.println(i3 == i4);  // false（超出缓存范围）
+System.out.println(i3 == i4); // false（超出缓存）
 ```
 
-> **注意**：使用 `==` 比较 Integer 时，只有在 -128 ~ 127 范围内才可靠。比较值时应使用 `equals()`。
-
----
+> **注意**：`==` 比较 Integer 只在 -128 ~ 127 内可靠，比较值应使用 `equals()`。
 
 ## 参考
 

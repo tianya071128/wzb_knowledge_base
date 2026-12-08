@@ -8,70 +8,84 @@
 - **包含时区规则**：包括夏令时等历史变化
 - **格式**：`区域/城市`，如 `Asia/Shanghai`
 
-## 创建 ZoneId
+## 构造器说明
+
+`ZoneId` 是抽象类，构造器受保护，**不能直接 `new`**，通过静态工厂方法创建：
 
 ```java
-// 系统默认时区
-ZoneId systemZone = ZoneId.systemDefault();
+ZoneId systemZone = ZoneId.systemDefault();      // 系统默认时区
+ZoneId shanghai = ZoneId.of("Asia/Shanghai");    // 指定时区
+ZoneId utc8 = ZoneId.ofOffset("UTC", ZoneOffset.ofHours(8)); // UTC+08:00
+```
 
-// 指定时区
-ZoneId shanghai = ZoneId.of("Asia/Shanghai");
-ZoneId newYork = ZoneId.of("America/New_York");
-ZoneId london = ZoneId.of("Europe/London");
-ZoneId tokyo = ZoneId.of("Asia/Tokyo");
+## 实例方法
 
-// 从 ZoneOffset 创建
-ZoneId zoneId = ZoneId.ofOffset("UTC", ZoneOffset.ofHours(8));  // UTC+08:00
+### 获取 ID:`getId()`
 
-// 获取所有可用时区
-Set<String> zones = ZoneId.getAvailableZoneIds();
-// 例如：[Asia/Shanghai, America/New_York, Europe/London, ...]
+```java
+public String getId()
+```
 
-// 过滤特定时区的城市
+```java
+zone.getId(); // "Asia/Shanghai"
+```
+
+### 获取时区规则:`getRules()`
+
+```java
+public ZoneRules getRules()
+```
+
+包含夏令时等偏移规则。
+
+### 规范化:`normalized()`
+
+```java
+public ZoneId normalized()
+```
+
+如果是固定偏移，返回 `ZoneOffset`。
+
+## 静态方法
+
+### 系统默认时区:`systemDefault()`
+
+```java
+public static ZoneId systemDefault()
+```
+
+### 指定时区:`of(String zoneId)`
+
+```java
+public static ZoneId of(String zoneId)
+```
+
+```java
+ZoneId.of("America/New_York");
+ZoneId.of("Europe/London");
+```
+
+### 从偏移创建:`ofOffset(String prefix, ZoneOffset offset)`
+
+```java
+public static ZoneId ofOffset(String prefix, ZoneOffset offset)
+```
+
+```java
+ZoneId.ofOffset("UTC", ZoneOffset.ofHours(8)); // UTC+08:00
+```
+
+### 获取所有可用时区:`getAvailableZoneIds()`
+
+```java
+public static Set<String> getAvailableZoneIds()
+```
+
+```java
 ZoneId.getAvailableZoneIds().stream()
-    .filter(zone -> zone.contains("Asia"))
+    .filter(z -> z.contains("Asia"))
     .sorted()
     .forEach(System.out::println);
-```
-
-## 常用操作
-
-### 获取信息
-
-```java
-ZoneId zone = ZoneId.of("Asia/Shanghai");
-
-zone.getId();           // "Asia/Shanghai"
-zone.getRules();        // ZoneRules（时区规则）
-zone.normalized();      // 如果是固定偏移，返回 ZoneOffset
-```
-
-### 使用
-
-```java
-ZoneId zone = ZoneId.of("Asia/Shanghai");
-
-// 与 LocalDateTime 结合
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30);
-ZonedDateTime zdt = dt.atZone(zone);
-// 2024-01-15T14:30+08:00[Asia/Shanghai]
-
-// 与 Instant 结合
-Instant instant = Instant.now();
-ZonedDateTime zdt2 = instant.atZone(zone);
-```
-
-### 时区转换
-
-```java
-ZoneId shanghai = ZoneId.of("Asia/Shanghai");
-ZoneId newYork = ZoneId.of("America/New_York");
-
-ZonedDateTime shanghaiTime = ZonedDateTime.now(shanghai);
-ZonedDateTime newYorkTime = shanghaiTime.withZoneSameInstant(newYork);
-
-System.out.println("上海时间: " + shanghaiTime);
-System.out.println("纽约时间: " + newYorkTime);
 ```
 
 ## 常用时区
@@ -82,12 +96,20 @@ System.out.println("纽约时间: " + newYorkTime);
 | `Asia/Tokyo`          | 日本标准时间   | +09:00        |
 | `Asia/Kolkata`        | 印度标准时间   | +05:30        |
 | `Europe/London`       | 英国时间       | +00:00/+01:00 |
-| `Europe/Paris`        | 中欧时间       | +01:00/+02:00 |
 | `America/New_York`    | 美国东部时间   | -05:00/-04:00 |
 | `America/Los_Angeles` | 美国太平洋时间 | -08:00/-07:00 |
 | `UTC`                 | 协调世界时     | +00:00        |
 
----
+## 使用示例
+
+```java
+ZoneId zone = ZoneId.of("Asia/Shanghai");
+ZonedDateTime zdt = LocalDateTime.of(2024, 1, 15, 14, 30).atZone(zone);
+
+// 时区转换
+ZonedDateTime ny = ZonedDateTime.now(zone)
+    .withZoneSameInstant(ZoneId.of("America/New_York"));
+```
 
 ## 参考
 

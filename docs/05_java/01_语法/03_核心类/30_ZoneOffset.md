@@ -8,57 +8,97 @@
 - **固定偏移**：不包含夏令时等历史变化
 - **格式**：`+HH:mm` 或 `-HH:mm`
 
-## 创建 ZoneOffset
+## 构造器说明
+
+`ZoneOffset` 构造器私有，**不能 `new`**，通过静态工厂方法或常量创建：
 
 ```java
-// UTC
-ZoneOffset utc = ZoneOffset.UTC;           // +00:00
-ZoneOffset utc2 = ZoneOffset.of("Z");      // +00:00
-
-// 指定偏移
-ZoneOffset offset1 = ZoneOffset.ofHours(8);         // +08:00
-ZoneOffset offset2 = ZoneOffset.ofHours(-5);        // -05:00
-ZoneOffset offset3 = ZoneOffset.ofHoursMinutes(5, 30);  // +05:30（印度）
-ZoneOffset offset4 = ZoneOffset.ofHoursMinutesSeconds(5, 30, 0);  // +05:30
-
-// 从字符串解析
-ZoneOffset offset5 = ZoneOffset.of("+08:00");
-ZoneOffset offset6 = ZoneOffset.of("-05:00");
-
-// 从总秒数创建
-ZoneOffset offset7 = ZoneOffset.ofTotalSeconds(8 * 3600);  // +08:00
+ZoneOffset utc = ZoneOffset.UTC;                  // +00:00
+ZoneOffset o1 = ZoneOffset.ofHours(8);            // +08:00
+ZoneOffset o2 = ZoneOffset.ofHoursMinutes(5, 30); // +05:30
+ZoneOffset o3 = ZoneOffset.of("+08:00");          // 解析字符串
 ```
 
-## 常用操作
+## 实例方法
 
-### 获取
+### 获取 ID:`getId()`
+
+```java
+public String getId()
+```
+
+```java
+offset.getId(); // "+08:00"
+```
+
+### 获取总秒数:`getTotalSeconds()`
+
+```java
+public int getTotalSeconds()
+```
+
+```java
+ZoneOffset.ofHours(8).getTotalSeconds(); // 28800
+```
+
+## 静态方法
+
+### 指定小时偏移:`ofHours(int hours)`
+
+```java
+public static ZoneOffset ofHours(int hours)
+```
+
+```java
+ZoneOffset.ofHours(8);  // +08:00
+ZoneOffset.ofHours(-5); // -05:00
+```
+
+### 指定时分偏移:`ofHoursMinutes(int hours, int minutes)`
+
+```java
+public static ZoneOffset ofHoursMinutes(int hours, int minutes)
+```
+
+```java
+ZoneOffset.ofHoursMinutes(5, 30); // +05:30（印度）
+```
+
+### 指定时分秒偏移:`ofHoursMinutesSeconds(int hours, int minutes, int seconds)`
+
+```java
+public static ZoneOffset ofHoursMinutesSeconds(int hours, int minutes, int seconds)
+```
+
+### 解析字符串:`of(String offsetId)`
+
+```java
+public static ZoneOffset of(String offsetId)
+```
+
+```java
+ZoneOffset.of("+08:00");
+ZoneOffset.of("Z"); // UTC
+```
+
+### 从总秒数创建:`ofTotalSeconds(int totalSeconds)`
+
+```java
+public static ZoneOffset ofTotalSeconds(int totalSeconds)
+```
+
+```java
+ZoneOffset.ofTotalSeconds(8 * 3600); // +08:00
+```
+
+## 使用示例
 
 ```java
 ZoneOffset offset = ZoneOffset.ofHours(8);
-
-offset.getId();           // "+08:00"
-offset.getTotalSeconds(); // 28800（8 * 3600）
-offset.getHours();        // 8
-offset.getMinutes();      // 0
-offset.getSeconds();      // 0
-```
-
-### 使用
-
-```java
-ZoneOffset offset = ZoneOffset.ofHours(8);
-
-// 与 LocalDateTime 结合创建 OffsetDateTime
 LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30);
-OffsetDateTime odt = dt.atOffset(offset);
-// 2024-01-15T14:30+08:00
 
-// 与 LocalDateTime 结合创建 Instant
-Instant instant = dt.toInstant(offset);
-
-// 与 Instant 结合创建 OffsetDateTime
-Instant now = Instant.now();
-OffsetDateTime odt2 = now.atOffset(offset);
+OffsetDateTime odt = dt.atOffset(offset); // 2024-01-15T14:30+08:00
+Instant instant = dt.toInstant(offset);   // 转为时间戳
 ```
 
 ## ZoneOffset vs ZoneId
@@ -71,18 +111,7 @@ OffsetDateTime odt2 = now.atOffset(offset);
 | 格式     | `+08:00`   | `Asia/Shanghai` |
 | 适用场景 | 简单偏移   | 完整时区处理    |
 
-```java
-// ZoneOffset：固定偏移，不考虑夏令时
-ZoneOffset offset = ZoneOffset.ofHours(8);
-
-// ZoneId：完整时区规则，考虑夏令时
-ZoneId zone = ZoneId.of("Asia/Shanghai");
-
-// 对于中国（没有夏令时），两者效果相同
-// 对于美国等有夏令时的地区，必须使用 ZoneId
-```
-
----
+> 中国无夏令时，两者效果相同；美国等有夏令时的地区必须用 `ZoneId`。
 
 ## 参考
 

@@ -8,127 +8,133 @@
 - **包含时区**：可以处理时区转换
 - **处理夏令时**：自动处理夏令时变化
 
-## 创建 ZonedDateTime
+## 构造器说明
+
+`ZonedDateTime` 构造器私有，**不能 `new`**，通过静态工厂方法创建：
 
 ```java
-// 当前时间（系统默认时区）
-ZonedDateTime now = ZonedDateTime.now();
-
-// 指定时区
-ZonedDateTime zdt1 = ZonedDateTime.now(ZoneId.of("America/New_York"));
-ZonedDateTime zdt2 = ZonedDateTime.now(ZoneId.of("Asia/Tokyo"));
-
-// 从 LocalDateTime 和时区创建
-LocalDateTime dt = LocalDateTime.of(2024, 1, 15, 14, 30);
-ZonedDateTime zdt3 = dt.atZone(ZoneId.of("Asia/Shanghai"));
-// 2024-01-15T14:30+08:00[Asia/Shanghai]
-
-// 指定完整信息
-ZonedDateTime zdt4 = ZonedDateTime.of(2024, 1, 15, 14, 30, 45, 0, ZoneId.of("Asia/Shanghai"));
-
-// 从 Instant 创建
-ZonedDateTime zdt5 = Instant.now().atZone(ZoneId.of("Asia/Shanghai"));
-
-// 从字符串解析
-ZonedDateTime zdt6 = ZonedDateTime.parse("2024-01-15T14:30:45+08:00[Asia/Shanghai]");
+ZonedDateTime now = ZonedDateTime.now();                       // 系统默认时区
+ZonedDateTime ny = ZonedDateTime.now(ZoneId.of("America/New_York"));
+ZonedDateTime zdt = LocalDateTime.of(2024, 1, 15, 14, 30)
+    .atZone(ZoneId.of("Asia/Shanghai"));
+ZonedDateTime parsed = ZonedDateTime.parse("2024-01-15T14:30:45+08:00[Asia/Shanghai]");
 ```
 
-## 常用操作
+## 实例方法
 
-### 获取
+### 获取日期时间字段:`getYear()` / `getHour()`
 
 ```java
-ZonedDateTime zdt = ZonedDateTime.of(2024, 1, 15, 14, 30, 45, 0, ZoneId.of("Asia/Shanghai"));
-
-// 日期时间部分
-zdt.getYear();         // 2024
-zdt.getMonth();        // JANUARY
-zdt.getDayOfMonth();   // 15
-zdt.getHour();         // 14
-zdt.getMinute();       // 30
-
-// 时区信息
-zdt.getZone();         // Asia/Shanghai
-zdt.getOffset();       // +08:00
-
-// 转为其他类型
-zdt.toLocalDate();     // 2024-01-15
-zdt.toLocalTime();     // 14:30:45
-zdt.toLocalDateTime(); // 2024-01-15T14:30:45
-zdt.toInstant();       // 2024-01-15T06:30:45Z
+public int getYear()
+public int getMonthValue()
+public int getDayOfMonth()
+public int getHour()
+public int getMinute()
 ```
 
-### 时区转换
-
 ```java
-ZonedDateTime shanghai = ZonedDateTime.of(2024, 1, 15, 14, 30, 0, 0, ZoneId.of("Asia/Shanghai"));
-
-// 转换为纽约时间
-ZonedDateTime newYork = shanghai.withZoneSameInstant(ZoneId.of("America/New_York"));
-// 2024-01-15T01:30-05:00[America/New_York]
-
-// 转换为东京时间
-ZonedDateTime tokyo = shanghai.withZoneSameInstant(ZoneId.of("Asia/Tokyo"));
-// 2024-01-15T15:30+09:00[Asia/Tokyo]
-
-// 保持本地时间，改变时区
-ZonedDateTime sameLocal = shanghai.withZoneSameLocal(ZoneId.of("America/New_York"));
-// 2024-01-15T14:30-05:00[America/New_York]
+zdt.getYear(); // 2024
+zdt.getHour(); // 14
 ```
 
-### 修改
+### 获取时区信息:`getZone()` / `getOffset()`
 
 ```java
-ZonedDateTime zdt = ZonedDateTime.of(2024, 1, 15, 14, 30, 0, 0, ZoneId.of("Asia/Shanghai"));
-
-zdt.withYear(2025);           // 2025-01-15T14:30+08:00
-zdt.withHour(10);             // 2024-01-15T10:30+08:00
-zdt.plusDays(10);             // 2024-01-25T14:30+08:00
-zdt.plusHours(2);             // 2024-01-15T16:30+08:00
+public ZoneId getZone()
+public ZoneOffset getOffset()
 ```
 
-### 格式化
+```java
+zdt.getZone();   // Asia/Shanghai
+zdt.getOffset(); // +08:00
+```
+
+### 时区转换（同一时刻）:`withZoneSameInstant(ZoneId zone)`
 
 ```java
-ZonedDateTime zdt = ZonedDateTime.of(2024, 1, 15, 14, 30, 45, 0, ZoneId.of("Asia/Shanghai"));
+public ZonedDateTime withZoneSameInstant(ZoneId zone)
+```
 
-zdt.toString();  // "2024-01-15T14:30:45+08:00[Asia/Shanghai]"
+保持时刻不变，转换到目标时区的本地时间。
 
-zdt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z"));
-// "2024-01-15 14:30:45 CST"
+```java
+shanghai.withZoneSameInstant(ZoneId.of("America/New_York")); // 纽约时间
+```
 
+### 时区转换（同一本地时间）:`withZoneSameLocal(ZoneId zone)`
+
+```java
+public ZonedDateTime withZoneSameLocal(ZoneId zone)
+```
+
+保持本地时间不变，仅替换时区。
+
+```java
+shanghai.withZoneSameLocal(ZoneId.of("America/New_York")); // 14:30 纽约
+```
+
+### 修改与加减:`withYear(int)` / `plusDays(long)` / `plusHours(long)`
+
+```java
+public ZonedDateTime withYear(int year)
+public ZonedDateTime plusDays(long days)
+public ZonedDateTime plusHours(long hours)
+```
+
+```java
+zdt.plusDays(10); // 2024-01-25T14:30+08:00
+```
+
+### 转为其他类型:`toLocalDate()` / `toLocalTime()` / `toLocalDateTime()` / `toInstant()`
+
+```java
+public LocalDate toLocalDate()
+public LocalTime toLocalTime()
+public LocalDateTime toLocalDateTime()
+public Instant toInstant()
+public OffsetDateTime toOffsetDateTime()
+```
+
+```java
+zdt.toLocalDateTime(); // 去掉时区
+zdt.toInstant();       // UTC 时间戳
+long ts = zdt.toInstant().toEpochMilli();
+```
+
+### 格式化:`format(DateTimeFormatter formatter)` / `toString()`
+
+```java
+public String format(DateTimeFormatter formatter)
+public String toString()
+```
+
+```java
 zdt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss VV"));
 // "2024-01-15 14:30:45 Asia/Shanghai"
 ```
 
-### 转换成其他类型
+## 静态方法
+
+### 获取当前时间:`now()` / `now(ZoneId zone)`
 
 ```java
-ZonedDateTime zdt = ZonedDateTime.of(2024, 1, 15, 14, 30, 45, 0, ZoneId.of("Asia/Shanghai"));
-
-// 转为 LocalDate（只保留日期）
-LocalDate date = zdt.toLocalDate();           // 2024-01-15
-
-// 转为 LocalTime（只保留时间）
-LocalTime time = zdt.toLocalTime();           // 14:30:45
-
-// 转为 LocalDateTime（去掉时区）
-LocalDateTime dt = zdt.toLocalDateTime();     // 2024-01-15T14:30:45
-
-// 转为 Instant（UTC 时间戳）
-Instant instant = zdt.toInstant();            // 2024-01-15T06:30:45Z
-
-// 转为 OffsetDateTime（保留偏移量）
-OffsetDateTime odt = zdt.toOffsetDateTime();  // 2024-01-15T14:30:45+08:00
-
-// 转为时间戳（毫秒）
-long timestamp = zdt.toInstant().toEpochMilli();  // 1705305045000
-
-// 转为 Date（Java 8 之前的旧 API）
-Date legacyDate = Date.from(zdt.toInstant());
+public static ZonedDateTime now()
+public static ZonedDateTime now(ZoneId zone)
 ```
 
----
+### 指定完整信息:`of(...)`
+
+```java
+public static ZonedDateTime of(int year, int month, int day,
+    int hour, int minute, int second, int nano, ZoneId zone)
+public static ZonedDateTime of(LocalDateTime localDateTime, ZoneId zone)
+```
+
+### 解析字符串:`parse(CharSequence text)`
+
+```java
+public static ZonedDateTime parse(CharSequence text)
+```
 
 ## 参考
 

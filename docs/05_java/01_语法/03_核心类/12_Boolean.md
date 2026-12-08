@@ -11,90 +11,161 @@
 ## 常用字段
 
 ```java
-// 代表 true 的常量
-Boolean.TRUE;
-
-// 代表 false 的常量
-Boolean.FALSE;
-
-// 对应的 Class 对象
-Boolean.TYPE;    // boolean.class
+Boolean.TRUE;  // 代表 true 的常量
+Boolean.FALSE; // 代表 false 的常量
+Boolean.TYPE;  // boolean.class
 ```
 
-## 创建 Boolean
+## 构造器
+
+### 包装基本值:`Boolean(boolean value)`
 
 ```java
-// 使用 valueOf（推荐）
-Boolean b1 = Boolean.valueOf(true);
-Boolean b2 = Boolean.valueOf(false);
-
-// 使用字符串解析
-Boolean b3 = Boolean.valueOf("true");    // true
-Boolean b4 = Boolean.valueOf("TRUE");    // true（不区分大小写）
-Boolean b5 = Boolean.valueOf("false");   // false
-Boolean b6 = Boolean.valueOf("abc");     // false（非 "true" 都返回 false）
-
-// 使用 parseBoolean（返回基本类型）
-boolean b7 = Boolean.parseBoolean("true");   // true
-boolean b8 = Boolean.parseBoolean("TRUE");   // true
-boolean b9 = Boolean.parseBoolean("abc");    // false
+public Boolean(boolean value) // @Deprecated（Java 9+）
 ```
 
-## 常用方法
+构造器已废弃，**推荐使用 `valueOf()` 或常量**。
 
 ```java
-Boolean b = Boolean.valueOf(true);
+Boolean b = Boolean.valueOf(true); // 推荐
+Boolean b2 = Boolean.TRUE;         // 推荐
+```
 
-// 转为基本类型
-boolean val = b.booleanValue();
+### 包装字符串:`Boolean(String s)`
 
-// 转为字符串
-b.toString();              // "true"
-Boolean.toString(true);    // "true"
-Boolean.toString(false);   // "false"
+```java
+public Boolean(String s) // @Deprecated
+```
 
-// 逻辑运算
-Boolean.logicalAnd(true, false);   // false
-Boolean.logicalOr(true, false);    // true
-Boolean.logicalXor(true, false);   // true
+```java
+Boolean b = Boolean.valueOf("true"); // 推荐替代
+```
 
-// 比较
-Boolean b1 = Boolean.valueOf(true);
-Boolean b2 = Boolean.valueOf(false);
-b1.compareTo(b2);    // 1（true > false）
-Boolean.compare(true, false);  // 1
-b1.equals(b2);       // false
+## 实例方法
+
+### 转为 boolean:`booleanValue()`
+
+```java
+public boolean booleanValue()
+```
+
+```java
+boolean val = Boolean.valueOf(true).booleanValue(); // true
+```
+
+### 转为字符串:`toString()`
+
+```java
+public String toString()
+```
+
+```java
+Boolean.valueOf(true).toString(); // "true"
+```
+
+### 比较大小:`compareTo(Boolean b)`
+
+```java
+public int compareTo(Boolean b)
+```
+
+`true` 大于 `false`。
+
+```java
+Boolean.TRUE.compareTo(Boolean.FALSE); // 1
+```
+
+### 判断相等:`equals(Object obj)`
+
+```java
+public boolean equals(Object obj)
+```
+
+```java
+Boolean.TRUE.equals(Boolean.FALSE); // false
+```
+
+### 返回哈希码:`hashCode()`
+
+```java
+public int hashCode()
+```
+
+## 静态方法
+
+### 获取包装对象:`valueOf(boolean b)`
+
+```java
+public static Boolean valueOf(boolean b)
+public static Boolean valueOf(String s)
+```
+
+字符串解析不区分大小写，非 `"true"` 都返回 `false`。
+
+```java
+Boolean.valueOf(true);
+Boolean.valueOf("TRUE"); // true
+Boolean.valueOf("abc");  // false
+```
+
+### 解析字符串:`parseBoolean(String s)`
+
+```java
+public static boolean parseBoolean(String s)
+```
+
+返回基本类型 `boolean`。
+
+```java
+Boolean.parseBoolean("true"); // true
+Boolean.parseBoolean("abc");  // false
+```
+
+### 转为字符串:`toString(boolean b)`
+
+```java
+public static String toString(boolean b)
+```
+
+```java
+Boolean.toString(true); // "true"
+```
+
+### 逻辑运算:`logicalAnd(boolean a, boolean b)` / `logicalOr(...)` / `logicalXor(...)`
+
+```java
+public static boolean logicalAnd(boolean a, boolean b)
+public static boolean logicalOr(boolean a, boolean b)
+public static boolean logicalXor(boolean a, boolean b)
+```
+
+```java
+Boolean.logicalAnd(true, false); // false
+Boolean.logicalOr(true, false);  // true
+Boolean.logicalXor(true, false); // true
+```
+
+### 比较两个值:`compare(boolean x, boolean y)`
+
+```java
+public static int compare(boolean x, boolean y)
+```
+
+```java
+Boolean.compare(true, false); // 1
 ```
 
 ## 缓存机制
 
-Boolean 只有两个实例，不需要缓存：
+Boolean 只有两个实例，`valueOf()` 总是返回同一对象：
 
 ```java
 Boolean b1 = Boolean.valueOf(true);
 Boolean b2 = Boolean.valueOf(true);
-System.out.println(b1 == b2);  // true（同一实例）
-
-Boolean b3 = Boolean.TRUE;
-Boolean b4 = Boolean.TRUE;
-System.out.println(b3 == b4);  // true
+System.out.println(b1 == b2); // true
 ```
 
-> **建议**：使用 `Boolean.TRUE` 和 `Boolean.FALSE` 常量，或 `Boolean.valueOf()` 方法，避免使用构造器（已废弃）。
-
-## 三元运算
-
-```java
-// 使用三元运算符
-boolean condition = true;
-int result = condition ? 1 : 0;
-
-// Boolean 对象也可以
-Boolean flag = Boolean.TRUE;
-int value = flag ? 100 : 200;  // 100
-```
-
----
+> **建议**：使用 `Boolean.TRUE`/`Boolean.FALSE` 常量或 `valueOf()`，避免构造器。
 
 ## 参考
 

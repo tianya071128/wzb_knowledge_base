@@ -117,6 +117,11 @@ const nav: DefaultTheme.NavItem[] = [
             link: '/java/io/home.html',
             activeMatch: '/java/io/',
           },
+          {
+            text: '多线程',
+            link: '/java/thread/home.html',
+            activeMatch: '/java/thread/',
+          },
         ],
       },
     ],

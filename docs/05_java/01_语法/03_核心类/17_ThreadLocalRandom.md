@@ -9,147 +9,112 @@
 - **伪随机**：使用算法生成，不是真正的随机
 - **不可创建实例**：只能通过 `current()` 获取实例
 
-## 获取实例
+## 构造器
+
+### 受保护构造器:`ThreadLocalRandom()`
 
 ```java
-// 获取当前线程的 ThreadLocalRandom 实例
-ThreadLocalRandom random = ThreadLocalRandom.current();
-
-// 注意：不能通过 new 创建
-// new ThreadLocalRandom();  // 编译错误
+protected ThreadLocalRandom()
 ```
 
-## 常用方法
+构造器受保护且内部限制实例化，**不能通过 `new` 创建**，必须使用静态方法 `current()` 获取当前线程的实例。
 
-### 生成整数
+## 实例方法
+
+### 生成整数:`nextInt()` / `nextInt(int bound)` / `nextInt(int origin, int bound)`
 
 ```java
-ThreadLocalRandom random = ThreadLocalRandom.current();
-
-// 生成任意 int 值
-random.nextInt();
-
-// 生成 [0, bound) 范围的随机整数
-random.nextInt(100);     // 0-99
-
-// 生成 [origin, bound) 范围的随机整数（Java 8+）
-random.nextInt(10, 20);  // 10-19
-
-// 生成长整数
-random.nextLong();
-random.nextLong(100);    // 0-99
-random.nextLong(10, 20); // 10-19
+public int nextInt()
+public int nextInt(int bound)
+public int nextInt(int origin, int bound)
 ```
 
-### 生成浮点数
-
 ```java
 ThreadLocalRandom random = ThreadLocalRandom.current();
-
-// 生成 [0.0, 1.0) 范围的随机浮点数
-random.nextFloat();
-
-// 生成 [0.0, 1.0) 范围的随机双精度数
-random.nextDouble();
-
-// 生成 [0.0, bound) 范围的随机双精度数（Java 17+）
-random.nextDouble(5.0);
-
-// 生成 [origin, bound) 范围的随机双精度数（Java 17+）
-random.nextDouble(1.0, 10.0);
+random.nextInt();        // 任意 int
+random.nextInt(100);     // [0, 100)
+random.nextInt(10, 20);  // [10, 20)
 ```
 
-### 生成布尔值
+### 生成长整数:`nextLong(...)`
 
 ```java
-ThreadLocalRandom random = ThreadLocalRandom.current();
-
-// 生成随机布尔值
-random.nextBoolean();
+public long nextLong()
+public long nextLong(long bound)
+public long nextLong(long origin, long bound)
 ```
 
-### 生成高斯分布
-
 ```java
-ThreadLocalRandom random = ThreadLocalRandom.current();
-
-// 生成均值为 0，标准差为 1 的高斯分布随机数
-random.nextGaussian();
+random.nextLong(10, 20); // [10, 20)
 ```
 
-### 生成流（Java 8+）
+### 生成浮点数:`nextFloat()` / `nextDouble(...)`
+
+```java
+public float nextFloat()
+public double nextDouble()
+public double nextDouble(double bound)
+public double nextDouble(double origin, double bound)
+```
+
+```java
+random.nextDouble();          // [0.0, 1.0)
+random.nextDouble(1.0, 10.0); // [1.0, 10.0)
+```
+
+### 生成布尔值:`nextBoolean()`
+
+```java
+public boolean nextBoolean()
+```
+
+### 高斯分布:`nextGaussian()`
+
+```java
+public double nextGaussian()
+```
+
+### 生成随机数流:`ints(...)` / `longs(...)` / `doubles(...)`
+
+```java
+public IntStream ints(long streamSize)
+public IntStream ints(long streamSize, int origin, int bound)
+public DoubleStream doubles(long streamSize)
+```
+
+```java
+random.ints(10, 0, 100).forEach(System.out::println);
+```
+
+## 静态方法
+
+### 获取当前线程实例:`current()`
+
+```java
+public static ThreadLocalRandom current()
+```
+
+唯一的获取入口，返回当前线程专属的实例。
 
 ```java
 ThreadLocalRandom random = ThreadLocalRandom.current();
-
-// 生成整数流
-random.ints(10)                    // 10 个随机 int
-      .forEach(System.out::println);
-
-random.ints(10, 0, 100)            // 10 个 [0, 100) 的随机 int
-      .forEach(System.out::println);
-
-// 生成长整数流
-random.longs(5)                    // 5 个随机 long
-      .forEach(System.out::println);
-
-// 生成浮点数流
-random.doubles(5)                  // 5 个随机 double
-      .forEach(System.out::println);
-
-random.doubles(5, 0.0, 10.0)       // 5 个 [0.0, 10.0) 的随机 double
-      .forEach(System.out::println);
 ```
 
 ## 实际应用示例
 
-### 多线程环境下的随机数
-
 ```java
-// 使用 ThreadLocalRandom（推荐）
+// 多线程环境（推荐）
 ExecutorService executor = Executors.newFixedThreadPool(10);
 for (int i = 0; i < 100; i++) {
     executor.submit(() -> {
-        // 每个线程有自己的随机数生成器，无竞争
-        int random = ThreadLocalRandom.current().nextInt(100);
-        System.out.println(Thread.currentThread().getName() + ": " + random);
+        int r = ThreadLocalRandom.current().nextInt(100); // 无竞争
     });
 }
 
-// 使用 Random（不推荐，多线程竞争）
-Random sharedRandom = new Random();
-executor.submit(() -> {
-    int random = sharedRandom.nextInt(100);  // 多线程竞争，性能差
-});
-```
-
-### 生成指定范围的随机数
-
-```java
-// 生成 [min, max] 范围的随机整数
+// 生成 [min, max] 随机整数
 public static int randomInt(int min, int max) {
     return ThreadLocalRandom.current().nextInt(min, max + 1);
 }
-
-randomInt(1, 100);  // 1-100 的随机整数
-
-// 生成指定范围的随机小数
-public static double randomDouble(double min, double max) {
-    return ThreadLocalRandom.current().nextDouble(min, max);
-}
-
-randomDouble(1.0, 10.0);  // 1.0-10.0 的随机小数
-```
-
-### 并行流中使用
-
-```java
-// 在并行流中生成随机数
-List<Integer> randomNumbers = IntStream.range(0, 100)
-    .parallel()
-    .map(i -> ThreadLocalRandom.current().nextInt(100))
-    .boxed()
-    .toList();
 ```
 
 ## ThreadLocalRandom vs Random
@@ -162,19 +127,7 @@ List<Integer> randomNumbers = IntStream.range(0, 100)
 | 可重现性 | 不支持种子        | 支持种子               |
 | 适用场景 | 多线程            | 单线程                 |
 
-```java
-// 性能对比（多线程环境）
-// ThreadLocalRandom：无竞争，性能高
-int r1 = ThreadLocalRandom.current().nextInt(100);
-
-// Random：多线程下 CAS 竞争，性能低
-Random random = new Random();
-int r2 = random.nextInt(100);
-```
-
-> **建议**：多线程环境下优先使用 `ThreadLocalRandom`。
-
----
+> 多线程环境下优先使用 `ThreadLocalRandom`。
 
 ## 参考
 

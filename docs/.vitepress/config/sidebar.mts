@@ -1841,6 +1841,39 @@ const sidebar: DefaultTheme.Sidebar = {
       ],
     },
   ],
+  '/java/thread/': [
+    {
+      base: '/java/thread/',
+      items: [
+        {
+          text: '多线程概述',
+          link: 'home',
+        },
+        {
+          text: '线程基础',
+          link: 'basics',
+        },
+        {
+          text: 'Thread 类',
+          link: 'thread-class',
+        },
+      ],
+    },
+    {
+      text: '线程同步',
+      base: '/java/thread/',
+      items: [
+        {
+          text: '线程同步概述',
+          link: 'sync-overview',
+        },
+        {
+          text: '同步方法:synchronized',
+          link: 'synchronized',
+        },
+      ],
+    },
+  ],
   '/git/': [
     {
       base: '/git/',
