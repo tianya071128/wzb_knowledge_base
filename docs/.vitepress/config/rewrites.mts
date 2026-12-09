@@ -338,6 +338,7 @@ const rewrites: Record<string, string> = {
   '05_java/01_语法/02_基础/26_抛出异常.md': 'java/basics/throw-exception.md',
   '05_java/01_语法/02_基础/27_自定义异常.md': 'java/basics/custom-exception.md',
   '05_java/01_语法/02_基础/28_强制类型转换.md': 'java/basics/type-casting.md',
+  '05_java/01_语法/02_基础/29_其他修饰符.md': 'java/basics/other-modifiers.md',
   '05_java/01_语法/03_核心类/01_根类Object.md': 'java/core/object.md',
   '05_java/01_语法/03_核心类/02_String.md': 'java/core/string.md',
   '05_java/01_语法/03_核心类/03_StringBuilder.md':
@@ -417,5 +418,12 @@ const rewrites: Record<string, string> = {
   '05_java/01_语法/07_多线程/03_Thread类.md': 'java/thread/thread-class.md',
   '05_java/01_语法/07_多线程/04_线程同步概述.md': 'java/thread/sync-overview.md',
   '05_java/01_语法/07_多线程/05_synchronized.md': 'java/thread/synchronized.md',
+'05_java/01_语法/07_多线程/06_volatile.md': 'java/thread/volatile.md',
+'05_java/01_语法/07_多线程/07_死锁问题.md': 'java/thread/deadlock.md',
+'05_java/01_语法/07_多线程/08_wait_notify.md': 'java/thread/wait-notify.md',
+'05_java/01_语法/07_多线程/09_Locks库.md': 'java/thread/locks.md',
+'05_java/01_语法/07_多线程/10_Condition对象.md': 'java/thread/condition.md',
+'05_java/01_语法/07_多线程/11_线程池.md': 'java/thread/thread-pool.md',
+'05_java/01_语法/07_多线程/12_ThreadPoolExecutor.md': 'java/thread/thread-pool-executor.md',
 };
 export default rewrites;

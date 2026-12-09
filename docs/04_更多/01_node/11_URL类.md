@@ -170,7 +170,7 @@ console.log(url.href); // 输出: https://john.doe:secure123@example.com
 
 - **属性**: `url.hostname`
 
-  - **作用**： 获取或设置 URL 中的**主机名（hostname）**部分。主机名是域名（如 `example.com`）或 IP 地址（如 `127.0.0.1`），用于标识网络上的服务器。
+  - **作用**： 获取或设置 URL 中的**主机名（hostname）** 部分。主机名是域名（如 `example.com`）或 IP 地址（如 `127.0.0.1`），用于标识网络上的服务器。
   - **位置**：在协议（`protocol://`）和端口（如果有）之间。
 
 - **特性**
@@ -246,7 +246,7 @@ console.log(url.href); // 输出: https://john.doe:secure123@example.com
 ### url.search: 查询字符串
 
 - **属性**: `url.search`
-  - **作用**: 获取或设置 URL 中的**查询字符串（query string）**部分。查询字符串是 URL 中用于传递参数的部分，通常以问号 `?` 开头，多个参数以 `&` 分隔。
+  - **作用**: 获取或设置 URL 中的**查询字符串（query string）** 部分。查询字符串是 URL 中用于传递参数的部分，通常以问号 `?` 开头，多个参数以 `&` 分隔。
   - **位置**：在路径（`pathname`）之后、哈希（`hash`）之前。
   - **格式**：`?key1=value1&key2=value2`。
 - **特性**：

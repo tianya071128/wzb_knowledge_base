@@ -1424,6 +1424,10 @@ const sidebar: DefaultTheme.Sidebar = {
           link: 'access-modifiers',
         },
         {
+          text: '其他修饰符',
+          link: 'other-modifiers',
+        },
+        {
           text: '方法重载',
           link: 'overloading',
         },
@@ -1870,6 +1874,45 @@ const sidebar: DefaultTheme.Sidebar = {
         {
           text: '同步方法:synchronized',
           link: 'synchronized',
+        },
+        {
+          text: '可见性保证:volatile',
+          link: 'volatile',
+        },
+        {
+          text: '死锁问题',
+          link: 'deadlock',
+        },
+        {
+          text: '线程通信:wait/notify',
+          link: 'wait-notify',
+        },
+        {
+          text: '锁进阶',
+          items: [
+            {
+              text: '显式锁:Locks',
+              link: 'locks',
+            },
+            {
+              text: '精确唤醒:Condition',
+              link: 'condition',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      text: '并发工具',
+      base: '/java/thread/',
+      items: [
+        {
+          text: '线程复用:线程池',
+          link: 'thread-pool',
+        },
+        {
+          text: '核心实现:ThreadPoolExecutor',
+          link: 'thread-pool-executor',
         },
       ],
     },

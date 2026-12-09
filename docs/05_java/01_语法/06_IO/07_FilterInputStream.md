@@ -2,7 +2,7 @@
 
 ## 什么是 FilterInputStream
 
-`java.io.FilterInputStream` 是 `InputStream` 的一个子类，也是所有**处理流（包装流）**的抽象基类。它本身并不直接连接数据源，而是**包装另一个 InputStream**，在父类 `InputStream` 的基础上增加额外功能。
+`java.io.FilterInputStream` 是 `InputStream` 的一个子类，也是所有**处理流（包装流）** 的抽象基类。它本身并不直接连接数据源，而是**包装另一个 InputStream**，在父类 `InputStream` 的基础上增加额外功能。
 
 ```java
 import java.io.FilterInputStream;
