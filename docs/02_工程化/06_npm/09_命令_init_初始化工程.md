@@ -2,7 +2,7 @@
 
 [`npm init`](https://docs.npmjs.com/cli/v10/commands/npm-init) 用户初始化工程, 创建一个 `package.json` 文件
 
-```bas
+```bash
 npm init <package-spec> (等同于 `npx <package-spec>)
 npm init <@scope> (等同于 `npx <@scope>/create`)
 

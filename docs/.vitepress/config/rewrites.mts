@@ -400,9 +400,10 @@ const rewrites: Record<string, string> = {
     'java/functional-programming/stream-terminal.md',
   '05_java/01_语法/05_泛型/01_泛型介绍.md': 'java/generics/home.md',
   '05_java/01_语法/05_泛型/02_使用泛型.md': 'java/generics/usage.md',
-  '05_java/01_语法/05_泛型/03_编写泛型.md': 'java/generics/implementation.md',
-  '05_java/01_语法/05_泛型/04_类型擦除.md': 'java/generics/type-erasure.md',
-  '05_java/01_语法/05_泛型/05_通配符extends和super.md': 'java/generics/wildcards.md',
+  '05_java/01_语法/05_泛型/03_类型变量的限定.md': 'java/generics/bounded-type.md',
+  '05_java/01_语法/05_泛型/04_编写泛型.md': 'java/generics/implementation.md',
+  '05_java/01_语法/05_泛型/05_类型擦除.md': 'java/generics/type-erasure.md',
+  '05_java/01_语法/05_泛型/06_通配符extends和super.md': 'java/generics/wildcards.md',
   '05_java/01_语法/06_IO/01_IO基础介绍.md': 'java/io/home.md',
   '05_java/01_语法/06_IO/02_File对象.md': 'java/io/file.md',
   '05_java/01_语法/06_IO/03_Path对象.md': 'java/io/path.md',
@@ -425,5 +426,7 @@ const rewrites: Record<string, string> = {
 '05_java/01_语法/07_多线程/10_Condition对象.md': 'java/thread/condition.md',
 '05_java/01_语法/07_多线程/11_线程池.md': 'java/thread/thread-pool.md',
 '05_java/01_语法/07_多线程/12_ThreadPoolExecutor.md': 'java/thread/thread-pool-executor.md',
+'05_java/01_语法/07_多线程/13_Future.md': 'java/thread/future.md',
+'05_java/01_语法/07_多线程/14_CompletableFuture.md': 'java/thread/completable-future.md',
 };
 export default rewrites;

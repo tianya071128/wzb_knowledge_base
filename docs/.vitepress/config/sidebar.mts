@@ -1760,6 +1760,10 @@ const sidebar: DefaultTheme.Sidebar = {
           link: 'usage',
         },
         {
+          text: '类型变量的限定',
+          link: 'bounded-type',
+        },
+        {
           text: '编写泛型',
           link: 'implementation',
         },
@@ -1913,6 +1917,20 @@ const sidebar: DefaultTheme.Sidebar = {
         {
           text: '核心实现:ThreadPoolExecutor',
           link: 'thread-pool-executor',
+        },
+      ],
+    },
+    {
+      text: '异步编程',
+      base: '/java/thread/',
+      items: [
+        {
+          text: '异步结果:Future',
+          link: 'future',
+        },
+        {
+          text: '异步编排:CompletableFuture',
+          link: 'completable-future',
         },
       ],
     },
