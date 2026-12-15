@@ -1575,6 +1575,10 @@ const sidebar: DefaultTheme.Sidebar = {
               link: 'core/map',
             },
             {
+              text: '线程安全的 List/Set/Map',
+              link: 'core/concurrent-collections',
+            },
+            {
               text: 'Collections：集合工具类',
               link: 'core/collections',
             },
@@ -1752,7 +1756,7 @@ const sidebar: DefaultTheme.Sidebar = {
       base: '/java/generics/',
       items: [
         {
-          text: '泛型介绍',
+          text: '泛型：类型参数化',
           link: 'home',
         },
         {

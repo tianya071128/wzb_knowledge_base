@@ -382,6 +382,7 @@ const rewrites: Record<string, string> = {
   '05_java/01_语法/03_核心类/36_Arrays.md': 'java/core/arrays.md',
   '05_java/01_语法/03_核心类/37_Collectors.md': 'java/core/collectors.md',
   '05_java/01_语法/03_核心类/38_Comparator.md': 'java/core/comparator.md',
+  '05_java/01_语法/03_核心类/39_线程安全集合.md': 'java/core/concurrent-collections.md',
   '05_java/01_语法/04_函数式编程/01_函数式编程介绍.md':
     'java/functional-programming/home.md',
   '05_java/01_语法/04_函数式编程/02_Lambda表达式.md':
