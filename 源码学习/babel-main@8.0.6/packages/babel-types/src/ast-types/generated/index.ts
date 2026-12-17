@@ -870,8 +870,18 @@ export interface ExportDefaultDeclaration extends BaseNode {
   exportKind?: "value" | null;
 }
 
+/**
+ * 具名导出声明节点 --> 对应 ES Module 里各种 `export { ... }` 形式。
+ */
 export interface ExportNamedDeclaration extends BaseNode {
   type: "ExportNamedDeclaration";
+  // 导出的"声明本体"。为什么有 14 种？
+  //   前 3 个是 JS 本尊：变量、函数、类
+  //   中间 7 个是 TypeScript 的（declare function、enum、interface、
+  //     module、type 别名、import = 旧语法）
+  //   后 4 个是 Flow 的（enum、interface、opaque type、type alias）
+  // 对应写法：export var a=1 / export function f(){} / export interface I{} …
+  // 注意它是 optional + | null：走 specifiers 形式时这里就是 null
   declaration?:
     | VariableDeclaration
     | FunctionDeclaration
@@ -887,11 +897,25 @@ export interface ExportNamedDeclaration extends BaseNode {
     | OpaqueType
     | TypeAlias
     | null;
+
+  /**
+   * 导出说明符列表，`{ x, y as z }` 这种形式。
+   */
   specifiers: (
     ExportSpecifier | ExportDefaultSpecifier | ExportNamespaceSpecifier
   )[];
+
+  // 来源模块：只能是字符串字面量（"m"），且可空
+  // —— 有 source 时是"重导出"，没有时是"导出本文件里的东西"
   source?: StringLiteral | null;
+
+  // import attributes（ES2025）
+  //  - export { x } from "y" with { type: "json" }
+  //  - 表示 with 部分
+  // 与 ImportDeclaration 共用 ImportAttribute 节点（同一个 with 语法）
   attributes?: ImportAttribute[] | null;
+
+  // 区分 `export type { T }` 与 `export { T }`（TS/Flow 的类型导出）
   exportKind?: "type" | "value" | null;
 }
 

@@ -360,18 +360,40 @@ type NodeKeyOfArrays<N extends t.Node> = {
   [P in string & keyof N]-?: N[P] extends (t.Node | null)[] ? P : never;
 }[string & keyof N];
 
+/**
+ * 往某个节点数组的开头插入新节点。
+ *  - e.g: 往方法的参数列表开头插入新参数。
+ *         把 "use strict" 插到文件指令列表的最前面
+ */
 export function unshiftContainer<
   N extends t.Node,
   K extends NodeKeyOfArrays<N>,
   Nodes extends NodeOrNodeList<NodeListType<N, K>>,
 >(this: NodePath<N>, listKey: K, nodes: Nodes): NodePaths<Nodes> {
+  // 第 1 步：先确认这个节点没被删掉。
   _assertUnremoved.call(this);
 
+  // 第 2 步：把参数整理成"干净的节点数组"。
+  // 传了字符串、null？当场报错。
   const verifiedNodes = _verifyNodeList.call(this, nodes);
 
-  // get the first path and insert our nodes before it, if it doesn't exist then it
-  // doesn't matter, our nodes will be inserted anyway
+  // get the first path and insert our nodes before it, if it doesn't exist then it 获取第一条路径，并在其之前插入我们的节点，如果它不存在，则
+  // doesn't matter, our nodes will be inserted anyway 没关系，我们的节点无论如何都会被插入
+
+  // 根据 listKey 找到数组
   const container = (this.node as N)[listKey] as t.Node[];
+
+  // 第 3 步：找到"数组里第一个元素"，准备插在它前面。
+  //
+  // 这里有点绕：代码不是直接对数组做操作，而是先造出一个"位置指针"
+  //（path），指向数组第 0 格，然后说"插到这个位置前面"。
+  //
+  // 为什么要绕这一圈？因为 Babel 里"插入"的完整活儿（改数组、给新节点
+  // 建指针、通知遍历器有新东西要看）已经写在"插到某个指针前面"这个
+  // 通用函数里了，复用一下最省事。
+  //
+  // 数组是空的怎么办？注释说了：没关系，第 0 格虽然不存在，
+  // 但照样能插进去。
   const path = NodePath.get({
     parentPath: this,
     parent: this.node,
@@ -380,6 +402,11 @@ export function unshiftContainer<
     key: 0,
   }).setContext(this.context);
 
+  // 第 4 步：真正动手。内部会做三件事（在 _containerInsert 里）：
+  //   ① 把原来那些元素的位置编号整体后移
+  //     （原来第 0 个变第 2 个——不然老指针就会指错东西，这是最容易出错的一步）
+  //   ② 用 splice 把新节点放进数组
+  //   ③ 给每个新节点建指针，并告诉遍历器"这些新家伙也要检查一遍"
   return _containerInsertBefore.call(path, verifiedNodes) as NodePaths<Nodes>;
 }
 

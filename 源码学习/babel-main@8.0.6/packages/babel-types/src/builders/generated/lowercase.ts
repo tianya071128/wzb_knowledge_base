@@ -211,24 +211,44 @@ export function interpreterDirective(value: string): t.InterpreterDirective {
   validate(defs.value, node, "value", value);
   return node;
 }
+
+/**
+ * 构造指令节点
+ *  - e.g: "use strict" --> 对应整个的指令节点
+ */
 export function directive(value: t.DirectiveLiteral): t.Directive {
+  // 构造指令节点
   const node: t.Directive = {
     type: "Directive",
     value,
   };
+
   const defs = NODE_FIELDS.Directive;
   validate(defs.value, node, "value", value, 1);
+
+  // 返回节点
   return node;
 }
+
+/**
+ * 构造指令字面量节点
+ *  - e.g: "use strict" --> 指令文本
+ */
 export function directiveLiteral(value: string): t.DirectiveLiteral {
+  // 构造指令字面量节点
   const node: t.DirectiveLiteral = {
     type: "DirectiveLiteral",
-    value,
+    value, // 只有这一个字段：指令文本
   };
+
   const defs = NODE_FIELDS.DirectiveLiteral;
   validate(defs.value, node, "value", value);
+
+  // 返回节点
   return node;
 }
+
+
 /**
  * 构造 BlockStatement —— 即 `{ ...语句 }` 这个块
  * 也是所有函数体/program 之外的语句容器（FunctionDeclaration.body、if/try/loop 的分支体等）的节点类型。
@@ -522,14 +542,22 @@ export function functionExpression(
   return node;
 }
 
-
+/**
+ * 构造标识符节点
+ *  - e.g: foo、bar 等等类似这种标识符
+ */
 export function identifier(name: string): t.Identifier {
+  // 组装标识符基础AST结构
   const node: t.Identifier = {
     type: "Identifier",
     name,
   };
+
+  // 获取 Identifier 预定义字段校验规则
   const defs = NODE_FIELDS.Identifier;
   validate(defs.name, node, "name", name);
+
+  // 返回标识符节点
   return node;
 }
 
@@ -565,6 +593,8 @@ export function labeledStatement(
   validate(defs.body, node, "body", body, 1);
   return node;
 }
+
+
 /**
  * 构造 StringLiteral 字符串字面量节点
  */
@@ -580,6 +610,8 @@ export function stringLiteral(value: string): t.StringLiteral {
   validate(defs.value, node, "value", value);
   return node;
 }
+
+
 export function numericLiteral(value: number): t.NumericLiteral {
   const node: t.NumericLiteral = {
     type: "NumericLiteral",
@@ -680,21 +712,38 @@ export function memberExpression(
   return node;
 }
 
-
+/**
+ * 构造 new 表达式
+ *  - e.g: new Foo()、new Bar(a, b) 类似的
+ */
 export function newExpression(
+  // 被构造者：Expression（identifier("RegExp")、memberExpression 等）
   callee: t.Expression | t.V8IntrinsicIdentifier,
+  // 实参数组：三种成员
+  //   Expression        普通实参
+  //   SpreadElement     new Foo(...args)
+  //   ArgumentPlaceholder  `_` 占位符（partial-application 提案：bind(_)）
   _arguments: (t.Expression | t.SpreadElement | t.ArgumentPlaceholder)[],
 ): t.NewExpression {
+
+  // 组装 new 表达式基础AST结构
   const node: t.NewExpression = {
     type: "NewExpression",
     callee,
     arguments: _arguments,
   };
+
+  // 获取 NewExpression 预定义字段校验规则
   const defs = NODE_FIELDS.NewExpression;
   validate(defs.callee, node, "callee", callee, 1);
   validate(defs.arguments, node, "arguments", _arguments, 1);
+
+  // 返回节点
   return node;
 }
+
+
+
 export function program(
   body: t.Statement[],
   directives: t.Directive[] = [],

@@ -1071,6 +1071,13 @@ export function isBigIntLiteral<Opts extends Options<t.BigIntLiteral>>(
 ): boolean {
   return isType<t.BigIntLiteral>("BigIntLiteral", node, opts);
 }
+
+/**
+ * 判断是否为命名空间导出说明符节点
+ * 
+ *   export * as ns from "mod";
+ *             ↑ 这就是 ExportNamespaceSpecifier
+ */
 export function isExportNamespaceSpecifier(
   node: t.Node | null | undefined,
 ): node is t.ExportNamespaceSpecifier;
@@ -1083,12 +1090,15 @@ export function isExportNamespaceSpecifier<
 export function isExportNamespaceSpecifier<
   Opts extends Options<t.ExportNamespaceSpecifier>,
 >(node: t.Node | null | undefined, opts?: Opts | null): boolean {
+  // 实现：类型名严格相等 + opts 浅比较；null/undefined 直接 false
   return isType<t.ExportNamespaceSpecifier>(
     "ExportNamespaceSpecifier",
     node,
     opts,
   );
 }
+
+
 export function isOptionalMemberExpression(
   node: t.Node | null | undefined,
 ): node is t.OptionalMemberExpression;
@@ -2444,6 +2454,10 @@ export function isDoExpression<Opts extends Options<t.DoExpression>>(
 ): boolean {
   return isType<t.DoExpression>("DoExpression", node, opts);
 }
+
+/**
+ * 判断是否为默认导出说明符节点
+ */
 export function isExportDefaultSpecifier(
   node: t.Node | null | undefined,
 ): node is t.ExportDefaultSpecifier;
@@ -2456,8 +2470,11 @@ export function isExportDefaultSpecifier<
 export function isExportDefaultSpecifier<
   Opts extends Options<t.ExportDefaultSpecifier>,
 >(node: t.Node | null | undefined, opts?: Opts | null): boolean {
+  // 判断节点类型是否为 ExportDefaultSpecifier
   return isType<t.ExportDefaultSpecifier>("ExportDefaultSpecifier", node, opts);
 }
+
+
 export function isModuleExpression(
   node: t.Node | null | undefined,
 ): node is t.ModuleExpression;

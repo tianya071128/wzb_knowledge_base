@@ -5,11 +5,45 @@
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
 
+    /* ===== 学习用途配置 =====
+       monorepo 里的 @babel/* 本地包没有 .d.ts 产物，import 后进不了类型系统，
+       所以 IDE 无法从调试脚本跳进插件源码。下面用 paths 把它们指到 src/index.ts。*/
+    "paths": {
+      "@babel/plugin-transform-*": [
+        "../packages/babel-plugin-transform-*/src/index.ts"
+      ],
+      "@babel/plugin-bugfix-*": [
+        "../packages/babel-plugin-bugfix-*/src/index.ts"
+      ],
+      "@babel/plugin-syntax-*": [
+        "../packages/babel-plugin-syntax-*/src/index.ts"
+      ],
+      "@babel/helper-*": ["../packages/babel-helper-*/src/index.ts"],
+      "@babel/core": ["../packages/babel-core/src/index.ts"],
+      "@babel/traverse": ["../packages/babel-traverse/src/index.ts"],
+      "@babel/types": ["../packages/babel-types/src/index.ts"],
+      "@babel/generator": ["../packages/babel-generator/src/index.ts"],
+      "@babel/parser": ["../packages/babel-parser/src/index.ts"],
+      "@babel/template": ["../packages/babel-template/src/index.ts"]
+    },
+    // paths 把 vendored 源码拉进了本项目的检查范围，而 Babel 的 src 使用
+    // 构建期宏（REQUIRED_VERSION）、私有装饰器、.ts 后缀 import 等，
+    // 按本配置检查会产生上百条与学习无关的报错。noCheck 只关掉"类型检查"，
+    // 模块解析与跳转能力完整保留。（代价：本项目自有代码也不再被类型检查，
+    //  需要时把它改回 false 即可。）
+    "noCheck": true,
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.vue",
+    // 仓库根的构建期宏声明：REQUIRED_VERSION / PACKAGE_JSON / IS_STANDALONE
+    "../lib/globals.d.ts"
+  ]
 }

@@ -43,8 +43,13 @@ export function remove(this: NodePath<t.Node | null>) {
   this.node = null;
 }
 
+/**
+ * 节点要是已经被删掉了，就不许再改它，直接报错
+ */
 export function _assertUnremoved(this: NodePath<t.Node | null>) {
+  // removed 是 path 上的一个开关：调用过 path.remove() 后会被置为 true，
   if (this.removed) {
+    // 抛出错误
     throw this.buildCodeFrameError(
       "NodePath has been removed so is read-only.",
     );
