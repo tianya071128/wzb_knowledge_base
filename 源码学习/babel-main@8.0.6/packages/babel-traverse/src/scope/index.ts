@@ -550,16 +550,29 @@ class Scope {
     return uid;
   }
 
+  /**
+   * 根据节点(node 参数)内容生成有意义的临时变量名
+   */
   generateUidBasedOnNode(
     node: t.Node | undefined | null,
-    defaultName?: string,
+    defaultName?: string, // 兜底名（如 arguments→"_temp"，默认 "ref"）
   ) {
     const parts: NodePart[] = [];
+
+    // 递归收集节点里的"名字碎片"：
+    // 例：a.b.c → ["a","b","c"]
     gatherNodeParts(node, parts);
 
+      // 用 $ 拼成候选名：a$b$c
     let id = parts.join("$");
+
+    // ① 去掉开头已有下划线（避免 _obj → __obj）；
+    // ② 碎片为空（node 是 null 或无名节点）→ 退到 defaultName 或 "ref"
     id = id.replace(/^_/, "") || defaultName || "ref";
 
+    // 截断到 20 字符（超长成员链不至于撑爆变量名），
+    // 再交给 generateUid —— 查冲突表 + _ 前缀 +
+    // 必要时追加数字（_obj、_obj2…），返回 Identifier 节点
     return this.generateUid(id.slice(0, 20));
   }
 

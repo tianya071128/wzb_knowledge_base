@@ -21,7 +21,12 @@ export function arrayExpression(
   validate(defs.elements, node, "elements", elements, 1);
   return node;
 }
+
+/**
+ * 构建赋值表达式节点: a = 1  a *= 1 等等形式
+ */
 export function assignmentExpression(
+  // 十五种赋值运算符枚举（assertOneOf → 字面量联合类型）：
   operator:
     | "="
     | "+="
@@ -39,6 +44,7 @@ export function assignmentExpression(
     | "||="
     | "&&="
     | "??=",
+  // 赋值目标（LVal）= 五个"真左值" + 四个 TS 包装节点：
   left:
     | t.Identifier
     | t.MemberExpression
@@ -49,18 +55,24 @@ export function assignmentExpression(
     | t.TSSatisfiesExpression
     | t.TSTypeAssertion
     | t.TSNonNullExpression,
+  // 右值：任意表达式。注意没有 PatternLike —— 解构模式只能出现在左侧
   right: t.Expression,
 ): t.AssignmentExpression {
-  const node: t.AssignmentExpression = {
+  // 构建基础节点
+const node: t.AssignmentExpression = {
     type: "AssignmentExpression",
     operator,
     left,
     right,
   };
+
+  // 验证节点结构
   const defs = NODE_FIELDS.AssignmentExpression;
   validate(defs.operator, node, "operator", operator);
   validate(defs.left, node, "left", left, 1);
   validate(defs.right, node, "right", right, 1);
+
+  // 返回节点
   return node;
 }
 export function binaryExpression(
@@ -509,6 +521,8 @@ export function functionExpression(
   // 两道关卡合起来等价于「AST 版本的类型系统」。
   return node;
 }
+
+
 export function identifier(name: string): t.Identifier {
   const node: t.Identifier = {
     type: "Identifier",
@@ -518,6 +532,8 @@ export function identifier(name: string): t.Identifier {
   validate(defs.name, node, "name", name);
   return node;
 }
+
+
 export function ifStatement(
   test: t.Expression,
   consequent: t.Statement,
@@ -618,6 +634,12 @@ export function logicalExpression(
   validate(defs.right, node, "right", right, 1);
   return node;
 }
+
+/**
+ * 构造 MemberExpression 节点: 
+ *   -- 成员访问 obj.prop / obj[expr]
+ *   -- 例如: obj.prop, obj[expr], obj['prop'] 等形式
+ */
 export function memberExpression(
   object: t.Expression | t.Super,
   property: t.Expression,
@@ -638,18 +660,27 @@ export function memberExpression(
   property: t.Expression | t.Identifier | t.PrivateName,
   computed: boolean = false,
 ): t.MemberExpression {
+/**
+   * 构造成员表达式节点
+   */
   const node = {
     type: "MemberExpression",
     object,
     property,
     computed,
   } as t.MemberExpression;
+
+  // 验证节点结构
   const defs = NODE_FIELDS.MemberExpression;
   validate(defs.object, node, "object", object, 1);
   validate(defs.property, node, "property", property, 1);
   validate(defs.computed, node, "computed", computed);
+
+  // 返回节点
   return node;
 }
+
+
 export function newExpression(
   callee: t.Expression | t.V8IntrinsicIdentifier,
   _arguments: (t.Expression | t.SpreadElement | t.ArgumentPlaceholder)[],
