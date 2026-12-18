@@ -306,8 +306,16 @@ export interface ArrayExpression extends BaseNode {
   elements: (null | Expression | SpreadElement)[];
 }
 
+/**
+ * 「赋值表达式」节点
+ * 
+ *   -【作用】表示"把一个值写入某个目标位置"这个动作本身。
+ *   - var a = 1 --> 其中的 a = 1
+ */
 export interface AssignmentExpression extends BaseNode {
+  /** 类型 */
   type: "AssignmentExpression";
+  /** 操作符 */
   operator:
     | "="
     | "+="
@@ -325,6 +333,7 @@ export interface AssignmentExpression extends BaseNode {
     | "||="
     | "&&="
     | "??=";
+  /** 左值 */
   left:
     | Identifier
     | MemberExpression
@@ -335,18 +344,40 @@ export interface AssignmentExpression extends BaseNode {
     | TSSatisfiesExpression
     | TSTypeAssertion
     | TSNonNullExpression;
+  /** 右值 */
   right: Expression;
 }
 
+/**
+ * 二元表达式节点: left in right
+ *  - operator 是 "in"
+ */
 export interface BinaryExpressionIn extends BaseNode {
+  /** 类型 */
   type: "BinaryExpression";
+  /** 右值 */
   right: Expression;
+  /** 操作符: 固定为 in */
   operator: "in";
+  /** 
+   * 左值:
+   *  - 可以是任何表达式
+   *  - 特殊性: 可以是 PrivateName
+   *      -- #field in obj   left 是 PrivateName —— 只有这一支允许
+   */
   left: Expression | PrivateName;
 }
+
+/**
+ * 二元表达式节点: left operator right
+ *  - operator 是 "in" 以外的任何操作符
+ */
 export interface BinaryExpressionNotIn extends BaseNode {
+  /** 类型 */
   type: "BinaryExpression";
+  /** 右值 */
   right: Expression;
+  /** 操作符 */
   operator:
     | "+"
     | "-"
@@ -370,8 +401,14 @@ export interface BinaryExpressionNotIn extends BaseNode {
     | ">="
     | "<="
     | "|>";
+  /** 左值 */
   left: Expression;
 }
+/**
+ * 二元表达式节点: left operator right
+ *  - 分为两种不同的形状, 大致相同
+ *  - 区别在于 operator 是否为 "in"
+ */
 export type BinaryExpression = BinaryExpressionIn | BinaryExpressionNotIn;
 
 export interface InterpreterDirective extends BaseNode {
@@ -414,10 +451,17 @@ export interface CatchClause extends BaseNode {
   body: BlockStatement;
 }
 
+/**
+ * 三元条件表达式节点: test ? consequent : alternate
+ */
 export interface ConditionalExpression extends BaseNode {
+  /** 类型 */
   type: "ConditionalExpression";
+  /** 问号前面那个条件 */
   test: Expression;
+  /** 条件为真时取的值。 */
   consequent: Expression;
+  /** 条件为假时取的值。 */
   alternate: Expression;
 }
 
@@ -501,11 +545,32 @@ export interface FunctionExpression extends BaseNode {
   typeParameters?: TypeParameterDeclaration | TSTypeParameterDeclaration | null;
 }
 
+/**
+ * 「标识符」节点: 变量名、参数名、属性名、函数名，本质都是一个 Identifier。
+ * 
+ *   -【作用】表示一个"名称"，指向一个"值"。
+ *   - var a = 1 --> 其中的 a
+ */
 export interface Identifier extends BaseNode {
+  /** 类型 */
   type: "Identifier";
+  /** 
+   * 名字本身，纯字符串，不带任何语法符号
+   */
   name: string;
+  /**
+   * 装饰器列表，对应 @ 开头的写法，只在参数装饰器这类老语法里挂在这里
+   */
   decorators?: Decorator[] | null;
+  /**
+   * 是否可选参数，对应名字后面那个问号
+   *  - function f(a?) {}        optional 为 true
+   */
   optional?: boolean | null;
+  /**
+   * 类型标注，也就是冒号后面那一段
+   *  - var a: number = 1        typeAnnotation 为 "number"
+   */
   typeAnnotation?: TypeAnnotation | TSTypeAnnotation | null;
 }
 
@@ -527,8 +592,20 @@ export interface StringLiteral extends BaseNode {
   value: string;
 }
 
+/**
+ * 数值字面量节点
+ *  -【作用】表示一个"数值"。
+ *  - var a = 1 --> 其中的 1
+ */
 export interface NumericLiteral extends BaseNode {
+  /** 类型 */
   type: "NumericLiteral";
+  /** 
+   * 值本身
+   *  这里存的是算完的数值，不是源码原文
+   *   0x10    →  value 是 16
+   *   1_000   →  value 是 1000
+   */
   value: number;
 }
 
@@ -564,25 +641,72 @@ export interface RegexLiteral extends BaseNode {
   flags: string;
 }
 
+/**
+ * "短路逻辑运算"节点，只有三种写法：
+ *   a || b      a && b      a ?? b
+ */
 export interface LogicalExpression extends BaseNode {
+  /** 类型 */
   type: "LogicalExpression";
+  /** 操作符: 只有这三中国 */
   operator: "||" | "&&" | "??";
+  /**
+   * 左操作数, 可以是任何表达式
+   */
   left: Expression;
+  /**
+   * 右操作数, 可以是任何表达式。它可能根本不会被求值，这是"短路"的含义
+   */
   right: Expression;
 }
 
+/**
+ * MemberExpression 中的 computed 属性为 true 时使用的节点
+ *  -【作用】表示"通过计算得到的属性名"。
+ *  - obj["a"] = 2 --> 其中的 obj["a"]
+ */
 export interface MemberExpressionComputed extends BaseNode {
   type: "MemberExpression";
+  /**
+   * 对象表达式，对应点号左边那一段
+   */
   object: Expression | Super;
+  /** 
+   * 固定为计算属性
+   */
   computed: true;
+  /**
+   * 属性表达式，对应点号右边那一段
+   */
   property: Expression;
 }
+
+/**
+ * MemberExpression 中的 computed 属性为 false 时使用的节点
+ *  -【作用】表示"通过标识符直接访问的属性名"。
+ *  - obj.a = 2 --> 其中的 obj.a
+ */
 export interface MemberExpressionNonComputed extends BaseNode {
   type: "MemberExpression";
+  /**
+   * 对象表达式，对应点号左边那一段
+   */
   object: Expression | Super;
+  /**
+   * 固定为非计算属性
+   */
   computed: false;
+  /**
+   * 属性标识符，对应点号右边那一段
+   */
   property: Identifier | PrivateName;
 }
+/**
+ * MemberExpression 中的 computed 属性为 true 或 false 时使用的节点
+ *  -【作用】表示"通过计算得到的属性名"或"通过标识符直接访问的属性名"。
+ *  - obj["a"] = 2 --> 其中的 obj["a"]
+ *  - obj.a = 2 --> 其中的 obj.a
+ */
 export type MemberExpression =
   MemberExpressionComputed | MemberExpressionNonComputed;
 
@@ -919,10 +1043,26 @@ export interface ExportNamedDeclaration extends BaseNode {
   exportKind?: "type" | "value" | null;
 }
 
+/**
+ * 单个导出项: 
+ *  -> export { a as b } 里的一个说明符(a as b)。
+ */
 export interface ExportSpecifier extends BaseNode {
+  /** 类型 */
   type: "ExportSpecifier";
+  /**
+   * 模块内部的绑定名
+   */
   local: Identifier | StringLiteral;
+  /** 
+   * 对外暴露的导出名称
+   */
   exported: Identifier | StringLiteral;
+  /** 
+   * 导出种类：type / value
+   *  - value：默认，导出的是运行时值（普通 JS 导出）
+   *  - type：导出的是类型（TypeScript/Flow）
+   */
   exportKind?: "type" | "value" | null;
 }
 
@@ -943,15 +1083,56 @@ export interface ForOfStatement extends BaseNode {
   await: boolean;
 }
 
+/**
+ * import 语句节点
+ * 
+ *  -> import X from "mod";
+ *  -> import { X, Y } from "mod";
+ *  -> import * as X from "mod";
+ *  -> import X, * as Y from "mod";
+ *  -> import X, { Y, Z } from "mod";
+ */
 export interface ImportDeclaration extends BaseNode {
+  // 类型
   type: "ImportDeclaration";
+  /** 
+   * 导入说明符列表
+   * 
+   *  - import X from "mod"           --> X
+   *  - import { X, Y } from "mod"    --> X, Y
+   *  - import * as X from "mod"      --> X, * as X
+   *  - import X, * as Y from "mod"   --> X, * as Y
+   *  - import X, { Y, Z } from "mod" --> X, Y, Z
+   */
   specifiers: (
     ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier
   )[];
+  /** 
+   * 模块源字符串
+   *  - import X from "mod" --> "mod"
+   */
   source: StringLiteral;
+  /** 
+   * import attributes（ES2025）
+   *  - export { x } from "y" with { type: "json" }
+   *  - 表示 with 部分
+   */
   attributes?: ImportAttribute[] | null;
+  /**
+   * 导入种类：type / typeof / value
+   *  - value：默认，导入的是运行时值（普通 JS 导入）
+   *  - type：导入的是类型（TypeScript/Flow）
+   *  - typeof：导入的是 typeof 表达式（TypeScript）
+   */
   importKind?: "type" | "typeof" | "value" | null;
+  // Flow 的 `import module m from "m"` 语法（实验性）
   module?: boolean | null;
+
+  /**
+   *  ③ 延迟求值/源导入提案（source phase imports）：
+   *    import source ./mod.js   → phase: "source"
+   *    import defer ...         → phase: "defer"
+   */
   phase?: "source" | "defer" | null;
 }
 
@@ -960,8 +1141,16 @@ export interface ImportDefaultSpecifier extends BaseNode {
   local: Identifier;
 }
 
+/**
+ * 导入命名空间的说明符节点
+ *  import * as X from "mod";
+ *   --> * as X 这就是 ImportNamespaceSpecifier
+ */
 export interface ImportNamespaceSpecifier extends BaseNode {
+  // 类型
   type: "ImportNamespaceSpecifier";
+  // 唯一业务字段，且是"必填、非空、只能是 Identifier"
+  //  import * as 【local】 from "m"
   local: Identifier;
 }
 

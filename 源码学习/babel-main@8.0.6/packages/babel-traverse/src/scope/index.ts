@@ -577,13 +577,13 @@ class Scope {
   }
 
   /**
-   * Generate a unique identifier based on a node.
+   * Generate a unique identifier based on a node. 基于节点生成唯一标识符。
    */
-
   generateUidIdentifierBasedOnNode(
     node: t.Node | undefined | null,
     defaultName?: string,
   ) {
+    // 用节点生成有意义的临时变量名
     return identifier(this.generateUidBasedOnNode(node, defaultName));
   }
 
@@ -615,18 +615,28 @@ class Scope {
   }
 
   /**
-   * Possibly generate a memoised identifier if it is not static and has consequences.
+   * Possibly generate a memoised identifier if it is not static and has consequences. 如果标识符不是静态的并且具有后果，则可能会生成一个记忆标识符
+   * 
+   * 判断"要不要先存进临时变量",通常是具有副作用的表达式，比如函数调用、new 操作符、成员表达式等。
    */
-
   maybeGenerateMemoised(node: t.Node, dontPush?: boolean) {
+    // 如果是静态的，直接返回 null
     if (this.isStatic(node)) {
       return null;
     } else {
+      // 生成一个基于节点的唯一标识符
       const id = this.generateUidIdentifierBasedOnNode(node);
+
+      // 默认会把声明插入作用域顶部，多次要来的名字会合并成一条
+      //   var _getStore;
       if (!dontPush) {
         this.push({ id });
         return cloneNode(id);
       }
+
+      // dontPush 传 true 时只给名字、先不插声明，
+      // 适合调用方还想自己决定声明放在哪里的场景。
+      // 此时没有"已经被用掉"的问题，直接返回 id 本体
       return id;
     }
   }

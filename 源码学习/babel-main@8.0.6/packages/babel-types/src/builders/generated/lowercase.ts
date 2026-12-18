@@ -23,7 +23,7 @@ export function arrayExpression(
 }
 
 /**
- * 构建赋值表达式节点: a = 1  a *= 1 等等形式
+ * 构建赋值表达式节点: a = 1、a *= 1 等等形式
  */
 export function assignmentExpression(
   // 十五种赋值运算符枚举（assertOneOf → 字面量联合类型）：
@@ -75,6 +75,11 @@ const node: t.AssignmentExpression = {
   // 返回节点
   return node;
 }
+
+/**
+ * 二元表达式节点: left operator right
+ *  - e.g: a + b
+ */
 export function binaryExpression(
   operator: "in",
   left: t.Expression | t.PrivateName,
@@ -190,18 +195,25 @@ export function binaryExpression(
   left: t.Expression | t.PrivateName,
   right: t.Expression,
 ): t.BinaryExpression {
+  // 构建基础节点
   const node = {
     type: "BinaryExpression",
     operator,
     left,
     right,
   } as t.BinaryExpression;
+
+  // 验证节点结构
   const defs = NODE_FIELDS.BinaryExpression;
   validate(defs.operator, node, "operator", operator);
   validate(defs.left, node, "left", left, 1);
   validate(defs.right, node, "right", right, 1);
+
+  // 返回节点
   return node;
 }
+
+
 export function interpreterDirective(value: string): t.InterpreterDirective {
   const node: t.InterpreterDirective = {
     type: "InterpreterDirective",
@@ -1341,20 +1353,32 @@ export function exportNamedDeclaration(
   validate(defs.attributes, node, "attributes", attributes, 1);
   return node;
 }
+
+/**
+ * 单个导出项节点: 
+ *  -> export { a as b } 里的一个说明符(a as b)。
+ */
 export function exportSpecifier(
   local: t.Identifier | t.StringLiteral,
   exported: t.Identifier | t.StringLiteral,
 ): t.ExportSpecifier {
+  // 创建一个 ExportSpecifier 节点
   const node: t.ExportSpecifier = {
     type: "ExportSpecifier",
     local,
     exported,
   };
+
+  // 验证节点字段
   const defs = NODE_FIELDS.ExportSpecifier;
   validate(defs.local, node, "local", local, 1);
   validate(defs.exported, node, "exported", exported, 1);
+
+  // 返回节点
   return node;
 }
+
+
 export function forOfStatement(
   left:
     | t.VariableDeclaration
@@ -1384,6 +1408,16 @@ export function forOfStatement(
   validate(defs.await, node, "await", _await);
   return node;
 }
+
+/**
+ * 构造一条 import 语句节点
+ * 
+ *  -> import X from "mod";
+ *  -> import { X, Y } from "mod";
+ *  -> import * as X from "mod";
+ *  -> import X, * as Y from "mod";
+ *  -> import X, { Y, Z } from "mod";
+ */
 export function importDeclaration(
   specifiers: (
     t.ImportSpecifier | t.ImportDefaultSpecifier | t.ImportNamespaceSpecifier
@@ -1391,18 +1425,25 @@ export function importDeclaration(
   source: t.StringLiteral,
   attributes: t.ImportAttribute[] | null = null,
 ): t.ImportDeclaration {
+  // 创建一个 ImportDeclaration 节点
   const node: t.ImportDeclaration = {
     type: "ImportDeclaration",
     specifiers,
     source,
     attributes,
   };
+
+  // 验证节点字段
   const defs = NODE_FIELDS.ImportDeclaration;
   validate(defs.specifiers, node, "specifiers", specifiers, 1);
   validate(defs.source, node, "source", source, 1);
   validate(defs.attributes, node, "attributes", attributes, 1);
+
+  // 返回节点
   return node;
 }
+
+
 export function importDefaultSpecifier(
   local: t.Identifier,
 ): t.ImportDefaultSpecifier {
@@ -1414,17 +1455,32 @@ export function importDefaultSpecifier(
   validate(defs.local, node, "local", local, 1);
   return node;
 }
+
+
+/**
+ * 构造导入命名空间的说明符节点
+ *  -> import * as X from "mod";
+ *            * as X 这就是 ImportNamespaceSpecifier
+ */
 export function importNamespaceSpecifier(
   local: t.Identifier,
 ): t.ImportNamespaceSpecifier {
+  // 创建一个 ImportNamespaceSpecifier 节点
   const node: t.ImportNamespaceSpecifier = {
     type: "ImportNamespaceSpecifier",
     local,
   };
+  
+  // 验证节点字段
   const defs = NODE_FIELDS.ImportNamespaceSpecifier;
   validate(defs.local, node, "local", local, 1);
+
+  // 返回节点
   return node;
 }
+
+
+
 export function importSpecifier(
   local: t.Identifier,
   imported: t.Identifier | t.StringLiteral,

@@ -83,8 +83,13 @@ type VisitorHandler =
 
 export type PluginObject<S extends PluginPass = PluginPass> = {
   name?: string;
+  /**
+   * 时机非常早：在整个配置的规范化阶段跑，比 pre、比 visitor 都早，源码还没变成 AST
+   */
   manipulateOptions?: (
+    /** 整体构建选项 */
     options: ResolvedOptions & { generatorOpts: GeneratorOptions },
+    /** parser 的选项对象 */
     parserOpts: ParserOptions & {
       plugins: NonNullable<ParserOptions["plugins"]>;
     },
