@@ -4411,6 +4411,13 @@ export function isUserWhitespacable<Opts extends Options<t.UserWhitespacable>>(
 
   return opts == null || shallowEqual(node, opts);
 }
+
+/**
+ * 检测是否为方法, 包含如下三种:
+ * - ObjectMethod          对象方法简写  { m() {} }
+ * - ClassMethod           类方法        class { m() {} }
+ * - ClassPrivateMethod    类私有方法    class { #m() {} }
+ */
 export function isMethod(node: t.Node | null | undefined): node is t.Method;
 export function isMethod<Opts extends Options<t.Method>>(
   node: t.Node | null | undefined,
@@ -4420,8 +4427,10 @@ export function isMethod<Opts extends Options<t.Method>>(
   node: t.Node | null | undefined,
   opts?: Opts | null,
 ): boolean {
+  // 允许直接丢 null / undefined 进来，省掉调用方判空
   if (!node) return false;
 
+  // 检测节点类型
   switch (node.type) {
     case "ObjectMethod":
     case "ClassMethod":
@@ -4433,6 +4442,9 @@ export function isMethod<Opts extends Options<t.Method>>(
 
   return opts == null || shallowEqual(node, opts);
 }
+
+
+
 export function isObjectMember(
   node: t.Node | null | undefined,
 ): node is t.ObjectMember;

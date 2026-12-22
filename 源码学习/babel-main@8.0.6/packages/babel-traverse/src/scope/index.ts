@@ -420,6 +420,9 @@ class Scope {
   inited!: boolean;
 
   labels!: Map<string, NodePath<t.LabeledStatement>>;
+  /** 
+   * 当前作用域所有绑定的集合
+   */
   bindings!: Record<string, Binding>;
   /** Only defined in the program scope */
   referencesSet?: Set<string>;
@@ -1254,6 +1257,9 @@ class Scope {
     } while ((scope = scope.parent));
   }
 
+  /**
+   * 获取当前作用域自己的绑定，不往上递归父作用域
+   */
   getOwnBinding(name: string): Binding | undefined {
     return this.bindings[name];
   }
@@ -1267,6 +1273,9 @@ class Scope {
     return binding?.identifier;
   }
 
+  /**
+   * 检查当前作用域自己是否拥有绑定 `name`
+   */
   hasOwnBinding(name: string) {
     return !!this.getOwnBinding(name);
   }

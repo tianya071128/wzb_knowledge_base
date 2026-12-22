@@ -354,7 +354,9 @@ export function catchClause(
 }
 
 
-// 构造三元表达式 test ? consequent : alternate。
+/**
+ * 构造三元表达式 test ? consequent : alternate。
+ */
 export function conditionalExpression(
   test: t.Expression, // 判断条件
   consequent: t.Expression, // 为真分支
@@ -513,7 +515,7 @@ export function functionDeclaration(
   return node;
 }
 /**
- * 构造一个 FunctionExpression 节点（对应 AST 里的 function (...) {...}）。
+ * 构造 FunctionExpression 节点（对应 AST 里的 function (...) {...}）。
  * */
 export function functionExpression(
   // 函数名。匿名函数表达式必须传 null
@@ -1010,20 +1012,38 @@ export function switchStatement(
   validate(defs.cases, node, "cases", cases, 1);
   return node;
 }
+
+/**
+ * 构造 ThisExpression 节点
+ *  - 对应 JS 里的 `this` 关键字
+ */
 export function thisExpression(): t.ThisExpression {
+  // 初始化 ThisExpression 基础结构
   return {
     type: "ThisExpression",
   };
 }
+
+/**
+ * 构造 ThrowStatement 节点
+ *  - 对应 JS 里的 `throw xxx;`
+ */
 export function throwStatement(argument: t.Expression): t.ThrowStatement {
+  // 构建基础 AST 结构
   const node: t.ThrowStatement = {
     type: "ThrowStatement",
     argument,
   };
+
+  // 验证字段
   const defs = NODE_FIELDS.ThrowStatement;
   validate(defs.argument, node, "argument", argument, 1);
+
+  // 返回节点
   return node;
 }
+
+
 export function tryStatement(
   block: t.BlockStatement,
   handler: t.CatchClause | null = null,
@@ -1209,23 +1229,35 @@ export function arrayPattern(
   validate(defs.elements, node, "elements", elements, 1);
   return node;
 }
+
+/**
+ * 构造箭头函数 AST 节点
+ */
 export function arrowFunctionExpression(
   params: t.FunctionParameter[],
   body: t.BlockStatement | t.Expression,
   async: boolean = false,
 ): t.ArrowFunctionExpression {
+  // 构建基础 AST 结构
   const node: t.ArrowFunctionExpression = {
     type: "ArrowFunctionExpression",
     params,
     body,
     async,
   };
+
+  // 校验字段
   const defs = NODE_FIELDS.ArrowFunctionExpression;
   validate(defs.params, node, "params", params, 1);
   validate(defs.body, node, "body", body, 1);
   validate(defs.async, node, "async", async);
+
+  // 返回节点
   return node;
 }
+
+
+
 export function classBody(
   body: (
     | t.ClassMethod

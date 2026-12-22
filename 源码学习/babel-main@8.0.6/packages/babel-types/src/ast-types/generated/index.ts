@@ -533,15 +533,45 @@ export interface FunctionDeclaration extends BaseNode {
   typeParameters?: TypeParameterDeclaration | TSTypeParameterDeclaration | null;
 }
 
+/**
+ * 函数表达式的 AST 节点
+ *   e.g: var f = function (a) {}
+ *        arr.map(function (x) { return x * 2 }) 这种也属于函数表达式
+ */
 export interface FunctionExpression extends BaseNode {
+  /** 类型 */
   type: "FunctionExpression";
+  /** 
+   * 函数名, 可空。匿名写法就是 null
+   *  - function (a) {}     id 为 null
+   *  - function f(a) {}     id 为 Identifier("f")
+   */
   id?: Identifier | null;
+  /** 函数参数列表 */
   params: FunctionParameter[];
+  /** 
+   * 函数体必须是语句块
+   */
   body: BlockStatement;
+  /**
+   * 是否生成器函数
+   */
   generator: boolean;
+  /**
+   * 是否异步函数
+   */
   async: boolean;
+  /**
+   * Flow 的谓词函数：declare function f(x): x is string
+   */
   predicate?: FlowPredicate | null;
+  /**
+   * 返回值类型标注, Flow 和 TS 各用一个类型
+   */
   returnType?: TypeAnnotation | TSTypeAnnotation | null;
+  /**
+   * 泛型参数
+   */
   typeParameters?: TypeParameterDeclaration | TSTypeParameterDeclaration | null;
 }
 
@@ -718,11 +748,25 @@ export interface NewExpression extends BaseNode {
     TypeParameterInstantiation | TSTypeParameterInstantiation | null;
 }
 
+/**
+ * 根节点，整个 AST 就从这里开始
+ */
 export interface Program extends BaseNode {
+  /** 类型 */
   type: "Program";
+  /** 语句列表 */
   body: Statement[];
+  /**
+   * 指令列表，也就是 "use strict" 这类顶在文件开头的字符串表达式
+   */
   directives: Directive[];
+  /**
+   * 源码类型，script 模式还是 module 模式
+   */
   sourceType: "script" | "module";
+  /**
+   * 解释器指令，也就是 "#!/usr/bin/env node" 这类顶在文件开头的字符串表达式
+   */
   interpreter?: InterpreterDirective | null;
 }
 
@@ -844,8 +888,17 @@ export interface ThisExpression extends BaseNode {
   type: "ThisExpression";
 }
 
+/**
+ * 抛出异常的 AST 节点
+ *  - 代表 throw 表达式
+ *  - e.g. throw new Error("x")
+ */
 export interface ThrowStatement extends BaseNode {
   type: "ThrowStatement";
+  /**
+   * 抛出的异常表达式
+   *  e.g throw new Error("x") 中的 new Error("x")
+   */
   argument: Expression;
 }
 
@@ -856,10 +909,26 @@ export interface TryStatement extends BaseNode {
   finalizer?: BlockStatement | null;
 }
 
+/**
+ * 一元表达式 AST 节点
+ *  - 代表前缀一元运算符：void、delete、!、+、-、~、typeof
+ *  - e.g. void 0, delete obj.a, !true, +1, -2, ~3, typeof "string"
+ */
 export interface UnaryExpression extends BaseNode {
+  /** 类型 */
   type: "UnaryExpression";
+  /**
+   * 操作符
+   */
   operator: "void" | "throw" | "delete" | "!" | "+" | "-" | "~" | "typeof";
+  /**
+   * 操作数，必须是表达式
+   */
   argument: Expression;
+  /**
+   * 是否是前缀形式
+   *  - `true` 代表运算符写在前面；普通一元表达式全部是前缀
+   */
   prefix: boolean;
 }
 
@@ -921,15 +990,35 @@ export interface ArrayPattern extends BaseNode {
   typeAnnotation?: TypeAnnotation | TSTypeAnnotation | null;
 }
 
+/**
+ * 箭头函数 AST 节点
+ */
 export interface ArrowFunctionExpression extends BaseNode {
   type: "ArrowFunctionExpression";
+  /** 参数列表 */
   params: FunctionParameter[];
+  /**
+   * 函数体两种形式：
+   * 1. BlockStatement：带大括号 { ... }，需要手动 return
+   * 2. Expression：简写体，如 () => 1 + 2，自动返回该表达式的值
+   */
   body: BlockStatement | Expression;
+  /** 是否 async 箭头函数：async () => {} */
   async: boolean;
+  /**
+   * expression 标记：
+   * true → 简写体（body 是表达式，没有大括号）
+   * false → 块体（body 是 BlockStatement，带大括号）
+   * 新版 Babel 有时靠 body 类型判断，该字段可选
+   */
   expression?: boolean | null;
+  /** 箭头函数不能是 generator，该字段一般恒为 false / null，是兼容定义 */
   generator?: boolean | null;
+  /** Flow 类型谓词，TS 不用 */
   predicate?: FlowPredicate | null;
+  /** 返回值类型注解 */
   returnType?: TypeAnnotation | TSTypeAnnotation | null;
+  /** 泛型参数声明，TS / Flow */
   typeParameters?: TypeParameterDeclaration | TSTypeParameterDeclaration | null;
 }
 
@@ -1161,9 +1250,22 @@ export interface ImportSpecifier extends BaseNode {
   importKind?: "type" | "typeof" | "value" | null;
 }
 
+/**
+ * MetaProperty：元属性 AST 节点
+ * 对应 JS 元属性语法，例如 new.target、import.meta
+ */
 export interface MetaProperty extends BaseNode {
+  /** 类型 */
   type: "MetaProperty";
+  /** 
+   * 元属性名称
+   *  例如 new.target 中的 new, import.meta 里是 import，function.sent 里是 function
+   */
   meta: Identifier;
+  /** 
+   * 元属性属性
+   *  例如 new.target 中的 target, import.meta 里是 meta，function.sent 里是 sent
+   */
   property: Identifier;
 }
 
@@ -1956,9 +2058,19 @@ export interface Decorator extends BaseNode {
   expression: Expression;
 }
 
+/**
+ * DoExpression：do 块表达式（提案节点，属于 Expression）,统一承载同步 do、async do
+ *  - e.g: do { ... } async do {...}
+ */
 export interface DoExpression extends BaseNode {
   type: "DoExpression";
+  /** 
+   * 块内容，BlockStatement，里面可以写多条语句
+   */
   body: BlockStatement;
+  /**
+   * 是否异步
+   */
   async: boolean;
 }
 

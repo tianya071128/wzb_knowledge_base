@@ -2,14 +2,29 @@ import type NodePath from "../path/index.ts";
 import type * as t from "@babel/types";
 import type Scope from "./index.ts";
 
+/**
+ * 变量绑定的类型
+ */
 export type BindingKind =
   | "var" /* var declarator */
   | "let" /* let declarator, class declaration id, catch clause parameters */
   | "const" /* const/using/await using declarator */
+  /** 模块导入: import x from "m"、import { y } from "m"  */
   | "module" /* import specifiers */
+  /** 函数提升: function f() {} */
   | "hoisted" /* function declaration id */
+  /** 函数参数: function f(a) {} */
   | "param" /* function declaration parameters */
+  /** 
+   * 函数表达式: function f() {}
+   *  - (function me() {}) 和 (class C {}) 里那个名字
+   *  - 只在自身内部可见，外部拿不到
+   */
   | "local" /* function expression id, class expression id */
+  /** 
+   * 模块导出: export var x, export { x }
+   *  - export { a } 里的 a，Babel 无法确定它是哪种声明，标未知
+   */
   | "unknown"; /* export specifiers */
 /**
  * This class is responsible for a binding inside of a scope.
@@ -23,9 +38,13 @@ export type BindingKind =
  */
 
 export default class Binding {
+  /** 绑定的标识符 */
   identifier: t.Identifier;
   scope: Scope;
   path: NodePath;
+  /** 
+   * 变量绑定的类型
+   */
   kind: BindingKind;
 
   constructor({

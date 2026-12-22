@@ -94,6 +94,13 @@ export type PluginObject<S extends PluginPass = PluginPass> = {
       plugins: NonNullable<ParserOptions["plugins"]>;
     },
   ) => void;
+  /**
+   * pre：插件前置钩子，在访问 visitor 之前执行
+   *
+   * @this S 插件的状态上下文（PluginPass 类型，可存本次遍历的临时数据）
+   * @param file Babel 的 File 对象，包含整个编译文件的 ast、opts、scope 等信息
+   * @returns void 或者 Promise<void>，支持异步
+   */
   pre?: (this: S, file: File) => void | Promise<void>;
   post?: (this: S, file: File) => void | Promise<void>;
   inherits?: (api: PluginAPI, options: any, dirname: string) => PluginObject;
