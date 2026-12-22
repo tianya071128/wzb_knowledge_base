@@ -39,6 +39,7 @@
     "@babel/plugin-transform-nullish-coalescing-operator": "workspace:^",
     "@babel/plugin-transform-optional-catch-binding": "workspace:^",
     "@babel/plugin-transform-property-literals": "workspace:^",
+    "@babel/plugin-transform-react-pure-annotations": "workspace:^",
     "@babel/plugin-transform-reserved-words": "workspace:^",
     "@babel/plugin-transform-runtime": "workspace:^",
     "@babel/plugin-transform-shorthand-properties": "workspace:^",

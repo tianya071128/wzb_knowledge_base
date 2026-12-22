@@ -34,14 +34,33 @@ export interface SourceLocation {
   identifierName: string | undefined | null;
 }
 
+/**
+ * BaseNode：Babel AST 所有节点的基础公共接口
+ * 所有表达式、语句、声明等节点都会继承它
+ */
 interface BaseNode {
+  /**
+   * 前置注释：打印代码时出现在该节点前面
+   * 例如 \/*#__PURE__*\/ fn()，注释属于 fn() 的 leadingComments
+   */
   leadingComments?: Comment[] | null;
+  /**
+   * 内部注释：节点内部中间的注释，较少使用
+   */
   innerComments?: Comment[] | null;
+  /**
+   * 后置注释：紧跟在节点之后
+   */
   trailingComments?: Comment[] | null;
+  /** 源码中起始字符偏移（相对于整个源码字符串） */
   start?: number | null;
+  /** 源码中结束字符偏移 */
   end?: number | null;
+  /** 行列位置信息，行、列号 */
   loc?: SourceLocation | null;
+  /** 部分解析器提供，等价 [start, end] 偏移数组 */
   range?: [number, number];
+  /** 附加自定义元数据，插件可以放额外标记信息 */
   extra?: Record<string, unknown>;
 }
 
@@ -437,10 +456,33 @@ export interface BreakStatement extends BaseNode {
   label?: Identifier | null;
 }
 
+/**
+ * CallExpression：函数调用表达式 AST 节点
+ *  - e.g: f(1, 2, 3)
+ */
 export interface CallExpression extends BaseNode {
+  /** 类型 */
   type: "CallExpression";
+  /**
+   * 被调用的目标：
+   * Expression：普通函数、成员调用等，如 fn、obj.foo
+   * Super：super(...) 构造调用
+   * Import：旧版 import() 动态导入（新版一般是 ImportExpression）
+   * V8IntrinsicIdentifier：V8 内部 intrinsic，很少见
+   */
   callee: Expression | Super | Import | V8IntrinsicIdentifier;
+  /**
+   * 参数列表：
+   * Expression：普通实参
+   * SpreadElement：...args 展开
+   * ArgumentPlaceholder：TS 可选参数占位（部分解析场景）
+   */
   arguments: (Expression | SpreadElement | ArgumentPlaceholder)[];
+  /**
+   * 泛型实参，如 fn<number, string>()
+   * TypeParameterInstantiation：Flow
+   * TSTypeParameterInstantiation：TypeScript
+   */
   typeArguments?:
     TypeParameterInstantiation | TSTypeParameterInstantiation | null;
 }
