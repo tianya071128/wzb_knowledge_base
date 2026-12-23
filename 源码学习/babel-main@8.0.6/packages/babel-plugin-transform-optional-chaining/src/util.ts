@@ -49,8 +49,10 @@ export function willPathCastToBoolean(path: NodePath): boolean {
 }
 
 /**
- * Return the outermost transparent expression wrapper of a given path,
- * otherwise returns path itself.
+ * 返回给定路径的最外层透明表达式包装器
+ * 
+ * Return the outermost transparent expression wrapper of a given path,返回给定路径的最外层透明表达式包装器
+ * otherwise returns path itself. 否则返回路径本身
  * @example
  * const nodePathADotB = NodePath("(a.b as any)").get("expression"); // a.b
  * // returns NodePath("(a.b as any)")
@@ -59,8 +61,11 @@ export function willPathCastToBoolean(path: NodePath): boolean {
  * @returns {NodePath}
  */
 export function findOutermostTransparentParent(path: NodePath): NodePath {
+  // 种子就是入参本身：上面一层壳都没有时，返回的就是它
   let maybeWrapped = path;
+  // 向上找「最外层透明壳」, 一层壳都没有就原样返回 path
   path.findParent(p => {
+    // 撞到非壳 = 真实语境现身，收工
     if (!isTransparentExprWrapper(p.node)) return true;
     maybeWrapped = p;
     return false;

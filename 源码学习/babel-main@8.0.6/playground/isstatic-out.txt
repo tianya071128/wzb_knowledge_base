@@ -1,0 +1,98 @@
+转换结果：
+var _o, _o2, _l;
+// 1) 值被使用
+const v1 = (_o = o1) === null || _o === void 0 ? void 0 : _o.a.b;
+
+// 2) if 测试位
+function t2(o2) {
+  if (o2 !== null && o2 !== void 0 && o2.a.b) r2();
+}
+
+// 3) 取反
+const v3 = !((_o2 = o3) !== null && _o2 !== void 0 && _o2.a);
+
+// 4) || 左操作数
+function t4(o4) {
+  const v4 = (o4 === null || o4 === void 0 ? void 0 : o4.a) || d4;
+}
+
+// 5) ?? 右操作数且在 if 里
+function t5(o5) {
+  if (z5 ?? (o5 !== null && o5 !== void 0 && o5.a)) {}
+}
+
+// 6) ?? 左操作数
+function t6(o6) {
+  if ((o6 === null || o6 === void 0 ? void 0 : o6.a) ?? z6) {}
+}
+
+// 7) delete
+function t7(o7) {
+  const v7 = o7 === null || o7 === void 0 || delete o7.a.b;
+}
+
+// 8) 可选方法调用
+function t8(o8) {
+  var _o8$m;
+  o8 === null || o8 === void 0 || (_o8$m = o8.m) === null || _o8$m === void 0 || _o8$m.call(o8, a8);
+}
+
+// 9) 括号包方法再调用
+function t9(o9) {
+  (o9 === null || o9 === void 0 ? void 0 : o9.m.bind(o9))();
+}
+
+// 10) 间接 eval
+function t10() {
+  eval === null || eval === void 0 || (0, eval)("1");
+}
+
+// 11) 参数默认值里的可选链
+function t11({
+  p11 = (_g => (_g = g11) === null || _g === void 0 ? void 0 : _g.q)()
+} = {}) {}
+
+// 12) 末行语句
+(_l = l12) === null || _l === void 0 ? void 0 : _l.m;
+
+===== noDocumentAll =====
+function tA(a13) {
+  if (a13 != null && a13.b) r13();
+  const c13 = a13 == null ? void 0 : a13.b;
+}
+
+===== pureGetters =====
+function tB(o14) {
+  o14 === null || o14 === void 0 || o14.m === null || o14.m === void 0 || o14.m(x14);
+}
+
+===== TS 透明壳 =====
+function tC(o15) {
+  ((o15 === null || o15 === void 0 ? void 0 : o15.m.bind(o15)) as any)();
+}
+
+===== 双插件互锁 =====
+  探针：命中 OptionalMemberExpression optional=true
+var _g, _k;
+(_g = g16) === null || _g === void 0 || (_g.h = 1);
+(_k = k16) === null || _k === void 0 ? void 0 : _k.m;
+
+===== isStatic 语义 =====
+var _w;
+function f16(param) {
+  param === null || param === void 0 || param.a.b;
+}
+const c16 = {};
+c16 === null || c16 === void 0 || c16.a.b;
+var v16 = {};
+v16 === null || v16 === void 0 || v16.a.b;
+let w16 = {};
+w16 = {};
+(_w = w16) === null || _w === void 0 || _w.a.b;
+function g16(o16) {
+  var _o16$inner;
+  (_o16$inner = o16.inner) === null || _o16$inner === void 0 || _o16$inner.x;
+}
+function t16() {
+  this === null || this === void 0 || this.x;
+}

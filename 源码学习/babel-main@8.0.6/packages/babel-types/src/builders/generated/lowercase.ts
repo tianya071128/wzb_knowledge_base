@@ -640,15 +640,26 @@ export function nullLiteral(): t.NullLiteral {
     type: "NullLiteral",
   };
 }
+
+/**
+ * 构造 BooleanLiteral 布尔字面量节点
+ */
 export function booleanLiteral(value: boolean): t.BooleanLiteral {
+  // 构造布尔字面量基础AST结构
   const node: t.BooleanLiteral = {
     type: "BooleanLiteral",
     value,
   };
+
+  // 验证字段
   const defs = NODE_FIELDS.BooleanLiteral;
   validate(defs.value, node, "value", value);
+
+  // 返回节点
   return node;
 }
+
+
 export function regExpLiteral(
   pattern: string,
   flags: string = "",
@@ -962,17 +973,28 @@ export function returnStatement(
   // 返回节点
   return node;
 }
+
+/**
+ * 「逗号表达式」节点：形如 a, b, c
+ */
 export function sequenceExpression(
   expressions: t.Expression[],
 ): t.SequenceExpression {
+  // 组装逗号表达式基础AST结构
   const node: t.SequenceExpression = {
     type: "SequenceExpression",
     expressions,
   };
+
+  // 校验字段
   const defs = NODE_FIELDS.SequenceExpression;
   validate(defs.expressions, node, "expressions", expressions, 1);
+
+  // 返回节点
   return node;
 }
+
+
 export function parenthesizedExpression(
   expression: t.Expression,
 ): t.ParenthesizedExpression {

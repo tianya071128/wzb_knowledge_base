@@ -693,8 +693,15 @@ export interface NullLiteral extends BaseNode {
   type: "NullLiteral";
 }
 
+/**
+ * 「布尔字面量」节点：true / false
+ */
 export interface BooleanLiteral extends BaseNode {
+  /** 类型 */
   type: "BooleanLiteral";
+  /** 
+   * 值本身, 唯一写法 true/false
+   */
   value: boolean;
 }
 
@@ -904,8 +911,15 @@ export interface ReturnStatement extends BaseNode {
   argument?: Expression | null;
 }
 
+/**
+ * 「逗号表达式」节点：形如 a, b, c
+ */
 export interface SequenceExpression extends BaseNode {
   type: "SequenceExpression";
+  /** 
+   * 表达式列表
+   *  -- 运行时从左到右逐个求值，整个表达式的值 = 最后一项
+   */
   expressions: Expression[];
 }
 
@@ -1428,28 +1442,85 @@ export interface ExportNamespaceSpecifier extends BaseNode {
   exported: Identifier | StringLiteral;
 }
 
+/**
+ * 「可选成员表达式」的计算属性: 例如 a?.[b]
+ */
 export interface OptionalMemberExpressionComputed extends BaseNode {
+  /** 类型 */
   type: "OptionalMemberExpression";
+  /**
+   * 前面的对象表达式，比如 `obj?.a` 里的 `obj`，本身也可以是另一个可选表达式
+   */
   object: Expression;
+  /**
+   * 标记这一步是否是 `?.` 可选成员访问
+   * 本节点为 false 时，必须能沿 object 回溯到某个 optional: true 的 Optional 环节
+   */
   optional: boolean;
+  /**
+   * 标记这一步是否是计算属性
+   * 本节点为 true 时，property 一定是 Expression 而不是 Identifier
+   */
   computed: true;
+  /**
+   * 计算属性：例如 a?.[b] 中的 `[b]`
+   */
   property: Expression;
 }
+/**
+ * 「可选成员表达式」的非计算属性: 例如 a?.b
+ */
 export interface OptionalMemberExpressionNonComputed extends BaseNode {
+  /** 类型 */
   type: "OptionalMemberExpression";
+  /**
+   * 前面的对象表达式，比如 `obj?.a` 里的 `obj`，本身也可以是另一个可选表达式
+   */
   object: Expression;
+  /**
+   * 标记这一步是否是 `?.` 可选成员访问
+   * 本节点为 false 时，必须能沿 object 回溯到某个 optional: true 的 Optional 环节
+   */
   optional: boolean;
+  /**
+   * 标记这一步不是计算属性
+   */
   computed: false;
+  /**
+   * 非计算属性：例如 a?.b 中的 `b`
+   */
   property: Identifier | PrivateName;
 }
+
+/**
+ * 「可选成员表达式」按 computed 判别值拆成的两种接口形态
+ *   运行时只有一个节点类型 OptionalMemberExpression，拆分纯为 TS 收窄服务
+ */
 export type OptionalMemberExpression =
   OptionalMemberExpressionComputed | OptionalMemberExpressionNonComputed;
 
+/**
+ * 「可选调用表达式」节点：可选链的调用环节，如 a?.b()、a?.b?.()
+ * parser 会把链上每个调用环节都建成此类型，非 ?. 环节仅 optional: false
+ */
 export interface OptionalCallExpression extends BaseNode {
+  /** 类型 */
   type: "OptionalCallExpression";
+  /** 
+   * 被调用目标：比 CallExpression 的窄——
+   * super?.()、import?.() 非法语法，V8 intrinsic 也不允许作可选调用
+   */
   callee: Expression;
+  /**
+   * 实参列表：普通表达式 / 展开实参 f?.(...args) / 占位实参 f?.(?)
+   */
   arguments: (Expression | SpreadElement | ArgumentPlaceholder)[];
+  /**
+   * 标记这一步是否是 `?.` 可选调用
+   * 本节点为 false 时，必须能沿 callee 回溯到某个 optional: true 的 Optional 环节
+   */
   optional: boolean;
+  /** 调用处泛型实参 f?.<T>()；Flow 与 TS 两种方言共用此槽，可省 */
   typeArguments?:
     TypeParameterInstantiation | TSTypeParameterInstantiation | null;
 }

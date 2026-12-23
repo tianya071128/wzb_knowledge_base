@@ -103,6 +103,10 @@ export type PluginObject<S extends PluginPass = PluginPass> = {
    */
   pre?: (this: S, file: File) => void | Promise<void>;
   post?: (this: S, file: File) => void | Promise<void>;
+  /**
+   * 声明当前插件继承/依赖另一个插件
+   * 让被继承插件的配置（尤其是 visitor）一并参与到本次编译中，从而实现插件复用与组合。
+   */
   inherits?: (api: PluginAPI, options: any, dirname: string) => PluginObject;
   visitor?: Visitor<S>;
   parserOverride?: (
