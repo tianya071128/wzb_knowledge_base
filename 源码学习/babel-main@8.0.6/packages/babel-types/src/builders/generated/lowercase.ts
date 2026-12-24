@@ -417,17 +417,29 @@ export function emptyStatement(): t.EmptyStatement {
     type: "EmptyStatement",
   };
 }
+
+/**
+ * 构造表达式语句节点
+ *  -  `foo();` 或者 单独一行 `a + b;`；
+ */
 export function expressionStatement(
   expression: t.Expression,
 ): t.ExpressionStatement {
+  // 构造表达式语句节点
   const node: t.ExpressionStatement = {
     type: "ExpressionStatement",
     expression,
   };
+
+  // 验证节点字段
   const defs = NODE_FIELDS.ExpressionStatement;
   validate(defs.expression, node, "expression", expression, 1);
+
+  // 返回节点
   return node;
 }
+
+
 export function file(
   program: t.Program,
   comments: (t.CommentBlock | t.CommentLine)[] | null = null,

@@ -526,8 +526,15 @@ export interface EmptyStatement extends BaseNode {
   type: "EmptyStatement";
 }
 
+/**
+ * 「表达式语句」：把一个表达式当成一条独立语句执行
+ *   -  `foo();` 或者 单独一行 `a + b;`；
+ * 注意 "use strict" 这类前置串不归它——那是 Directive 节点（DirectiveLiteral 值）
+ */
 export interface ExpressionStatement extends BaseNode {
+  /** 类型 */
   type: "ExpressionStatement";
+  /** 表达式 */
   expression: Expression;
 }
 
@@ -819,8 +826,20 @@ export interface Program extends BaseNode {
   interpreter?: InterpreterDirective | null;
 }
 
+/**
+ * 对象字面量节点
+ *  -【作用】表示一个"对象"。
+ *  - { a: 1, b: 2 } --> 其中的 { a: 1, b: 2 }
+ */
 export interface ObjectExpression extends BaseNode {
+  /** 类型 */
   type: "ObjectExpression";
+  /** 
+   * 属性列表:
+   *   - 方法: (ObjectMethod)
+   *   - 属性: (ObjectProperty)
+   *   - 展开: (SpreadElement)
+   */
   properties: (ObjectMethod | ObjectProperty | SpreadElement)[];
 }
 
@@ -1002,9 +1021,21 @@ export interface VariableDeclaration extends BaseNode {
   declare?: boolean | null;
 }
 
+/**
+ * var/let/const 的「声明器」
+ *  e.g: `var a = 1, b` 中的 `a = 1` 和 `b`
+ */
 export interface VariableDeclarator extends BaseNode {
+  /** 类型 */
   type: "VariableDeclarator";
+  /** 
+   * 绑定目标：普通标识符、数组/对象解构、提案 void 模式
+   */
   id: Identifier | ArrayPattern | ObjectPattern | VoidPattern;
+  /** 
+   * 初始化表达式：`a = 1` 中的 `1`
+   *  - 初值可整个省略
+   */
   init?: Expression | null;
   definite?: boolean | null;
 }
@@ -1038,11 +1069,27 @@ export interface AssignmentPattern extends BaseNode {
   typeAnnotation?: TypeAnnotation | TSTypeAnnotation | null;
 }
 
+/**
+ * 「数组解构模式」节点：`[a, b] = ...` 的左边、函数参数的解构形
+ */
 export interface ArrayPattern extends BaseNode {
+  /** 类型 */
   type: "ArrayPattern";
+  /** 
+   * 槽位清单；null 表空洞（`[a,, b]` 中间那格）
+   */
   elements: (null | PatternLike)[];
+  /** 
+   * 装饰器清单
+   */
   decorators?: Decorator[] | null;
+  /** 
+   * 可选参数标记：`function f([a]?) {}`
+   */
   optional?: boolean | null;
+  /** 
+   * 类型注解：Flow 的 TypeAnnotation 和 TS 的 TSTypeAnnotation 共用这一个槽
+   */
   typeAnnotation?: TypeAnnotation | TSTypeAnnotation | null;
 }
 
@@ -1398,9 +1445,20 @@ export interface TaggedTemplateExpression extends BaseNode {
     TypeParameterInstantiation | TSTypeParameterInstantiation | null;
 }
 
+/**
+ * 「模板元素」：`a${x}b` 里夹在 ${} 和引号之间的字面段
+ *  - 例如 `a${x}b` 中的 `a` 和 `b`
+ */
 export interface TemplateElement extends BaseNode {
+  /** 类型 */
   type: "TemplateElement";
+  /** 
+   * 模板字面值内容
+   *  - raw = 源码文本（\u{1d49c} 原样躺在里面）
+   *  - cooked = 转义后的文本（\u{1d49c} 转义成实际字符）
+   */
   value: { raw: string; cooked?: string | null };
+  /** 标记是否是模板尾 */
   tail: boolean;
 }
 
@@ -2122,9 +2180,14 @@ export interface ArgumentPlaceholder extends BaseNode {
   type: "ArgumentPlaceholder";
 }
 
+/**
+ * 「函数绑定表达式」节点：`a::f`，提案语法专属（experimental.ts 注册）
+ */
 export interface BindExpression extends BaseNode {
   type: "BindExpression";
+  /** :: 左边的表达式；写 `::a.b` 省略表达式时存的是字面量 null */
   object: null | Expression;
+  /** :: 右边的方法，虽然叫 callee，裸绑定 a::f 里也存这 */
   callee: Expression;
 }
 
